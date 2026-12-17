@@ -6,6 +6,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ## [Unreleased]
 
 ### Added
+- Design v2 for `/artifact` and `/deck`: a shared stylesheet, `assets/artifact-base.css`. Warm off-white page, softer ink, 17px body with 1.65 line height, system display font for headings, monospace only for codes, rounded cards with a light shadow, calmer tables, status tags with icon and word, chart colour tokens, light, dark and print. `/artifact` now says to inline it, lead every number with a visual, put decision cards near the top of a report that asks for action, and screenshot light and dark before handing over. `/mockup` keeps its style gallery.
+
+### Added
 - Style gallery. `assets/style-gallery.html` is one static page showing 17 styles (math, typographic, cutpaper, sketchbook, riso, terminal, isometric, blueprint, neo brutalism, whiteboard, liquid morph, holographic neon, glass morphism, clay 3D, ASCII art, pixel art, art deco) with a copy-the-name picker.
 - `docs/styles.md`: a token block and a list of moves for each style.
 
