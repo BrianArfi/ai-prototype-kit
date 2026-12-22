@@ -176,21 +176,28 @@ def _table(ctx, b, head, pick_col=None, pick_row='', cls=''):
         c = ('n ' if k < len(numeric) and numeric[k] else '') + ('pick' if k == pick_col else '')
         return ' class="%s"' % c.strip() if c.strip() else ''
 
+    stacked = cls == 'p-compare'            # on a phone every option stays in view, one line each
     body = ''
     for r, line in rows:
         picked = pick_row and r[0].strip().lower() == pick_row.strip().lower()
         out = ''
         for k, v in enumerate(r):
+            more = attr(k)
+            if stacked:
+                more += ' role="%s"' % ('rowheader' if k == 0 else 'cell')
+                more += ' data-h="%s"' % esc(head[k]) if 0 < k < len(head) else ''
             out += ('<th scope="row"%s>%s</th>' if k == 0 else '<td%s>%s</td>') % (
-                attr(k), _cell(ctx, v, k < len(pills) and pills[k]))
-        body += '<tr data-line="%d"%s>%s</tr>' % (line, ' class="pick"' if picked else '', out)
+                more, '<span>%s</span>' % _cell(ctx, v, k < len(pills) and pills[k]) if stacked and k
+                else _cell(ctx, v, k < len(pills) and pills[k]))
+        body += '<tr data-line="%d"%s%s>%s</tr>' % (
+            line, ' role="row"' if stacked else '', ' class="pick"' if picked else '', out)
     cols = ''
     if widths:
         total = sum(widths) or 1
         cols = '<colgroup>%s</colgroup>' % ''.join('<col style="width:%.1f%%">' % (w * 100.0 / total) for w in widths)
-    return ('<div class="p-scroll p-panel"><table class="%s" style="--cols:%d">%s<thead><tr>%s</tr></thead>'
+    return ('<div class="p-scroll p-panel"><table class="%s"%s style="--cols:%d">%s<thead><tr>%s</tr></thead>'
             '<tbody>%s</tbody></table></div>') % (
-        (cls + (' wide' if len(head) > 3 else '')).strip(), len(head), cols,
+        (cls + (' wide' if len(head) > 3 and not stacked else '')).strip(), ' role="table"' if stacked else '', len(head), cols,
         ''.join('<th scope="col"%s>%s</th>' % (
             attr(k), inline(ctx, h) if h else '<span class="p-sr">%s</span>' % esc(ctx.w['criterion']))
             for k, h in enumerate(head)), body)

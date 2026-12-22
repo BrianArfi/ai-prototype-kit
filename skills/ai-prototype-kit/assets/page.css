@@ -167,7 +167,16 @@ thead th.pick{background:var(--tint);color:var(--accent-ink);box-shadow:inset 0 
 @media(max-width:560px){th,td{padding:10px 8px}table{font-size:var(--f1)}.p-yn .ic{display:none}
   table.wide{min-width:calc(var(--cols)*108px)}
   table.wide th:first-child{position:sticky;inset-inline-start:0;background:var(--surface);z-index:1;box-shadow:inset -1px 0 var(--line)}
-  table.wide tr.pick>th{background:var(--tint)}}
+  table.wide tr.pick>th{background:var(--tint)}
+  /* a comparison: one block per question, every option on its own line */
+  .p-compare,.p-compare tbody,.p-compare tr,.p-compare tbody th{display:block}
+  .p-compare thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .p-compare tr{padding:14px 12px 10px;border-bottom:1px solid var(--line)}
+  .p-compare tr:last-child{border-bottom:0}
+  .p-compare tbody th{padding:0 8px 6px;border:0;font-size:var(--f2)}
+  .p-compare td{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:12px;padding:6px 8px;border:0;border-radius:6px}
+  .p-compare td::before{content:attr(data-h);color:var(--muted);font-weight:600}
+  .p-compare td.pick::before{color:var(--accent-ink)}}
 
 /* before and after */
 .p-ba{display:grid;gap:12px;align-items:stretch}
@@ -250,6 +259,7 @@ thead th.pick{background:var(--tint);color:var(--accent-ink);box-shadow:inset 0 
 }
 
 /* status pill */
+.p-time .p-pill{justify-self:start}
 .p-pill{display:inline-block;font:620 var(--f1)/1.5 var(--label);padding:1px 10px;border-radius:99px;white-space:nowrap;vertical-align:1px;
   color:color-mix(in srgb,var(--tone) 85%,var(--ink));background:color-mix(in srgb,var(--tone) 10%,var(--surface));
   border:1px solid color-mix(in srgb,var(--tone) 28%,var(--surface))}
@@ -299,7 +309,7 @@ thead th.pick{background:var(--tint);color:var(--accent-ink);box-shadow:inset 0 
 .s-callout h2{font-size:var(--f4)}
 .s-callout .p-say,.s-callout h2+*{margin-top:8px}
 .s-callout ul{list-style:disc;padding-inline-start:20px}
-.p-mark{color:var(--tone,var(--accent-ink));padding-top:3px}
+.p-mark{color:var(--tone,var(--accent-ink));padding-top:3px;flex:none}
 .p-mark .ic{width:24px;height:24px}
 .c-note{--tone:var(--accent-ink)}.c-risk{--tone:var(--warn)}.c-good{--tone:var(--good)}
 
