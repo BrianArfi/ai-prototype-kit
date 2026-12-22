@@ -18,7 +18,7 @@ You need [Claude Code](https://claude.com/claude-code), signed in. A run costs a
 ```bash
 git clone https://github.com/BrianArfi/ai-prototype-kit && cd ai-prototype-kit
 repo=$PWD; run=$(mktemp -d); mkdir -p "$run/.claude/skills"
-cp -r skills/ai-prototype-kit "$run/.claude/skills/" && cp evals/brief.md "$run/" && cd "$run"
+cp -r skills/ai-prototype-kit "$run/.claude/skills/" && cp evals/brief.md "$run/" && cd "$run" &&
 claude -p "$(cat "$repo/evals/prompt-prototype.txt")" --model claude-sonnet-5-5 --output-format json \
   --setting-sources project --strict-mcp-config --permission-mode acceptEdits \
   --allowedTools "Read Write Edit Glob Grep Skill Bash" --max-turns 120 > result.json

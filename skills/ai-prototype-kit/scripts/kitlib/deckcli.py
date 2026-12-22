@@ -5,6 +5,7 @@ import json
 import re
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 from . import Stop
@@ -33,13 +34,13 @@ def looks():
     return re.findall(r"'([a-z0-9-]+)'", found.group(1)) if found else []
 
 
-def run(args):
-    """deck.py with these arguments. Its output and exit code pass through."""
+def run(args, shown=('', '')):
+    """deck.py with these arguments. Its output and exit code pass through. shown: a path and what to print for it."""
     cmd = [sys.executable, str(Path(__file__).with_name('deckrun.py'))] + [str(x) for x in args]
     r = subprocess.run(cmd, capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=900,
                        env=dict(__import__('os').environ, PYTHONIOENCODING='utf-8'))
-    sys.stdout.write(deck_words(r.stdout))
-    sys.stderr.write(deck_words(r.stderr))
+    for stream, text in ((sys.stdout, r.stdout), (sys.stderr, r.stderr)):
+        stream.write(deck_words(text.replace(*shown) if shown[0] else text))
     sys.stdout.flush()
     return r.returncode
 
@@ -94,9 +95,14 @@ def check(a):
 
 def unpack(a):
     out = Path(a.out) if a.out else Path(a.file).with_suffix('.md')
-    if a.force and out.exists():
-        out.unlink()
-    return run(['unpack', a.file, '-o', out])
+    if not (a.force and out.exists()):
+        return run(['unpack', a.file, '-o', out])
+    with tempfile.TemporaryDirectory(prefix='kit-unpack-') as tmp:   # the old text goes when the new one is there
+        new = Path(tmp) / out.name
+        code = run(['unpack', a.file, '-o', new], (str(new), str(out)))
+        if code == 0:
+            out.write_bytes(new.read_bytes())
+    return code
 
 
 def export(a, kit):

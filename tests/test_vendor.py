@@ -34,6 +34,22 @@ def test_deck_builds_and_unpacks(tmp_path):
     assert (tmp_path / 'mine.html').read_text('utf-8') == '<p>mine</p>'
 
 
+def test_unpack_force_replaces_a_text_only_with_a_whole_one(tmp_path):
+    run(tmp_path, 'new', 'deck', 'pitch.md', '--for', 'pitch')
+    text = (tmp_path / 'pitch.md').read_text('utf-8')
+    run(tmp_path, 'build', 'pitch.md', '--no-check')
+    mine = tmp_path / 'mine.md'
+    mine.write_text('my own words', encoding='utf-8')
+    run(tmp_path, 'unpack', 'pitch.html', '-o', 'mine.md', code=2)
+    page = (tmp_path / 'pitch.html').read_text('utf-8')
+    (tmp_path / 'broken.html').write_text(page[:page.index('id="deck-source">') + 60], encoding='utf-8')   # cut off
+    run(tmp_path, 'unpack', 'broken.html', '-o', 'mine.md', '--force', code=2)
+    assert mine.read_text('utf-8') == 'my own words'
+    out = run(tmp_path, 'unpack', 'pitch.html', '-o', 'mine.md', '--force')
+    assert mine.read_text('utf-8') == text
+    assert out.startswith('mine.md ') and 'kit-unpack-' not in out
+
+
 def test_the_example_builds_to_four_screens(tmp_path):
     out = run(tmp_path, 'build', ROOT / 'examples' / 'coffee-order.md', '-o', tmp_path / 'c.html', '--no-check')
     assert '4 screens' in out
