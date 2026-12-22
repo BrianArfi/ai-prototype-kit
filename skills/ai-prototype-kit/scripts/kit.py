@@ -7,18 +7,10 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from kitlib import ASSETS, __version__, catalog  # noqa: E402
+from kitlib import ASSETS, Stop, __version__, catalog  # noqa: E402
 
 ME = 'python "%s"' % Path(__file__).resolve()
 LIMIT = 20
-
-
-class Stop(Exception):
-    """An expected problem. The message says what is wrong and what to type next."""
-
-    def __init__(self, msg, code=2):
-        super().__init__(msg)
-        self.code = code
 
 
 def read(path):
@@ -52,9 +44,8 @@ def parsed(path):
         if text is None:
             raise Stop('%s was not built by kit.py, so it holds no text to check' % path)
     head = text.lstrip().split('\n---', 1)[0]
-    for kind in ('page', 'deck'):
-        if '\ntype: %s' % kind in head:
-            raise Stop('type: %s is not built yet. Only type: mockup works in this version' % kind)
+    if '\ntype: page' in head or '\ntype: deck' in head:
+        raise Stop('%s is not a mockup' % path)
     try:
         return text, screens.parse(text)
     except screens.ScreenError as e:
@@ -75,9 +66,9 @@ def report(problems, as_json, show_all=False, **extra):
 
 
 def cmd_new(a):
-    if a.type != 'mockup':
-        raise Stop('new %s is not built yet. Only: %s new mockup FILE' % (a.type, ME))
-    out = Path(a.file or 'mockup.md')
+    if a.preset or a.style:
+        raise Stop('--for and --style go with new page or new deck. Type: %s new mockup FILE' % ME)
+    out = Path(a.file or a.out or 'mockup.md')
     if out.exists():
         raise Stop('%s is already there. Pick another name: %s new mockup NAME.md' % (out, ME))
     write(out, read(ASSETS / 'starter-mockup.md'))
@@ -205,6 +196,9 @@ def cmd_styles(a):
         return 0
     for name, what in screens.STYLES.items():
         print('%-12s %s' % (name, what))
+    from kitlib import deckcli
+    looks = deckcli.looks()
+    print('A deck has %d looks of its own, set with `style:` in its header: %s' % (len(looks), ', '.join(looks)))
     print('Use one: %s build FILE.md --style NAME' % ME)
     return 0
 
@@ -226,11 +220,14 @@ def main(argv=None):
     s = add('new', cmd_new, 'write a starter text file')
     s.add_argument('type', choices=('mockup', 'page', 'deck'))
     s.add_argument('file', nargs='?')
-    s.add_argument('--for', dest='preset', help='page preset', choices=(
-        'proposal', 'report', 'onepager', 'explainer', 'decision', 'spec', 'status', 'faq', 'landing'))
+    s.add_argument('-o', '--out')
+    s.add_argument('--for', dest='preset', help='page preset or deck story', choices=(
+        'proposal', 'report', 'onepager', 'explainer', 'decision', 'spec', 'status', 'faq', 'landing',
+        'pitch', 'update', 'teaching'))
+    s.add_argument('--style', help='deck look')
     s = add('build', cmd_build, 'text file to HTML, check it, draw the sheet')
     s.add_argument('file')
-    s.add_argument('--out')
+    s.add_argument('-o', '--out')
     s.add_argument('--style')
     s.add_argument('--no-check', action='store_true', help='skip the browser check and the sheet')
     s.add_argument('--json', action='store_true')
@@ -241,21 +238,39 @@ def main(argv=None):
     s.add_argument('--all', action='store_true')
     s = add('unpack', cmd_unpack, 'get the text back out of a built HTML file')
     s.add_argument('file')
-    s.add_argument('--out')
+    s.add_argument('-o', '--out')
     s.add_argument('--force', action='store_true')
     s = add('styles', cmd_styles, 'the looks a prototype can have')
     s.add_argument('--json', action='store_true')
     s = add('parts', cmd_parts, 'short reference of the components')
-    s.add_argument('type', choices=('mockup', 'page'))
+    s.add_argument('type', choices=('mockup', 'page', 'deck'))
     s.add_argument('name', nargs='?')
     s.add_argument('--json', action='store_true')
+    s = add('export', None, 'a deck as PowerPoint, PDF or pictures')
+    s.add_argument('file')
+    g = s.add_mutually_exclusive_group(required=True)
+    for kind in ('pptx', 'pdf', 'png'):
+        g.add_argument('--' + kind, dest='format', action='store_const', const=kind)
+    s.add_argument('-o', '--out')
+    s.add_argument('--notes', action='store_true', help='pdf: speaker notes under each slide')
+    s.add_argument('--slides', help='png: like 2,5-7')
+    s.add_argument('--sheet', action='store_true', help='png: one picture of all slides')
+    s.add_argument('--size', help='png: like 1920x1080')
+    from kitlib import site
+    site.register(add, sys.modules[__name__])  # publish, init, add, site, deploy, serve, list, comments
     a = p.parse_args(argv)
     if not a.cmd:
         p.print_help()
         return 2
     try:
-        from kitlib import pagecli                  # type: page is handled there
-        code = pagecli.route(a, sys.modules[__name__])
+        kit = sys.modules[__name__]
+        code = None
+        if a.cmd in ('new', 'parts', 'export', 'build', 'check', 'unpack'):
+            from kitlib import deckcli              # type: deck is handled there
+            code = deckcli.route(a, kit)
+        if code is None:
+            from kitlib import pagecli              # type: page is handled there
+            code = pagecli.route(a, kit)
         if code is not None:
             return code
         return a.fn(a)
