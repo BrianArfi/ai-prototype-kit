@@ -36,7 +36,7 @@ deck-visuals first, then copy it.
 import difflib
 import re
 
-__version__ = '1.0.0'
+__version__ = '1.0.1'
 
 _KEY = re.compile(r'^([a-z][a-z0-9_-]*):(?:\s+(.*))?$')
 _ATTR = re.compile(r'([A-Za-z][\w-]*)=("(?:[^"\\]|\\.)*"|\'[^\']*\'|[^\s"\']\S*|(?=\s|$))')
@@ -113,6 +113,23 @@ def _item(text, line):
     if any(re.match(r'[A-Za-z][\w-]*=', c) for c in cells[1:]):
         item['raw'] = text               # a cell that looks like an attribute: validate() may quote the line
     return item
+
+
+_TAIL = re.compile(r'^(.*\S)\s+((?:[a-z][\w-]*=(?:"[^"]*"|[^\s"`]+)\s*)+)$', re.S)
+
+
+def tail_attrs(item, keys):
+    """Read `a note tone=good` as a note with an attribute. The line should have a | before the
+    attribute, but the meaning is clear when every key is known. Not for kinds whose cells take
+    their own attributes, such as tables."""
+    cells = [item['text'], item['detail']] + item['more']
+    k = max([n for n, c in enumerate(cells) if c] or [0])
+    m = _TAIL.match(cells[k])
+    found = _attrs(m.group(2)) if m else None
+    if found and all(key in keys for key in found):
+        cells[k] = m.group(1)
+        item['text'], item['detail'], item['more'] = cells[0], cells[1], cells[2:]
+        item['attrs'] = dict(found, **item['attrs'])
 
 
 def _value(v):

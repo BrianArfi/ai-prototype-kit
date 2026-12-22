@@ -215,6 +215,8 @@ def main(argv=None):
     s = add('new', cmd_new, 'write a starter text file')
     s.add_argument('type', choices=('mockup', 'page', 'deck'))
     s.add_argument('file', nargs='?')
+    s.add_argument('--for', dest='preset', help='page preset', choices=(
+        'proposal', 'report', 'onepager', 'explainer', 'decision', 'spec', 'status', 'faq', 'landing'))
     s = add('build', cmd_build, 'text file to HTML, check it, draw the sheet')
     s.add_argument('file')
     s.add_argument('--out')
@@ -239,6 +241,10 @@ def main(argv=None):
         p.print_help()
         return 2
     try:
+        from kitlib import pagecli                  # type: page is handled there
+        code = pagecli.route(a, sys.modules[__name__])
+        if code is not None:
+            return code
         return a.fn(a)
     except Stop as e:
         print(e, file=sys.stderr)
