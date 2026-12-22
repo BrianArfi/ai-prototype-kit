@@ -18,4 +18,3 @@
 .tag{border:2px solid currentColor}
 .dock,.nav{border-top:4px solid #f4f4f4}
 .track i,.col-fill{box-shadow:inset 0 -4px 0 rgba(0,0,0,.3)}
-.col-fill b{background:var(--bg)}

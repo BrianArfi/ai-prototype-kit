@@ -21,4 +21,3 @@
 .btn.primary{background:var(--bg);color:var(--accent-ink);border-color:#e4572e}
 .btn.text{border-color:transparent}
 .tag{border-width:2px}
-.col-fill b{background:var(--bg)}

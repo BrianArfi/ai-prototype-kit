@@ -482,6 +482,19 @@ def render(doc, text, base='.', style=None):
     return page, ctx.problems
 
 
+def _opaque(tokens):
+    """See-through panels of a style, laid over its background. A page stacks panels, and every layer would wash out the text."""
+    bg = re.search(r'--bg:\s*#([0-9a-fA-F]{6})\b', tokens)
+    if not bg:
+        return tokens
+    under = [int(bg.group(1)[i:i + 2], 16) for i in (0, 2, 4)]
+
+    def flat(m):
+        *top, a = [float(x) for x in m.group(2).split(',')]
+        return m.group(1) + '#' + ''.join('%02x' % round(t * a + u * (1 - a)) for t, u in zip(top, under))
+    return re.sub(r'(--(?:surface|soft):\s*)rgba\(([\d\s,.]+)\)', flat, tokens)
+
+
 def _theme(ctx, meta, style):
     """Tokens of a style and of "accent:". A page uses only the colours and fonts of a style."""
     out, accent = '', meta.get('accent')
@@ -495,7 +508,7 @@ def _theme(ctx, meta, style):
             if m:
                 found = re.search(r'--accent:\s*([^;}]+)', m.group(1))
                 accent = accent or (found and found.group(1))
-                out += '@media screen{:root:not([data-theme=dark]){%s}}\n' % m.group(1)
+                out += '@media screen{:root:not([data-theme=dark]){%s}}\n' % _opaque(m.group(1))
     if accent:
         if not _COLOUR.match(accent.strip()):
             ctx.problem('accent "%s" is not a colour. Write it like #2457c5' % accent, 1)

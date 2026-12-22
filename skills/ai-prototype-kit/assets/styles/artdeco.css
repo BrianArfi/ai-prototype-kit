@@ -17,4 +17,3 @@
 .lead,.avatar{border:3px double var(--accent);border-radius:0;background:var(--surface);color:var(--accent-ink)}
 .row{border-bottom:1px solid var(--line)}
 .dock,.nav{border-top:3px double var(--accent)}
-.col-fill b{background:var(--bg)}

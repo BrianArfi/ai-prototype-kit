@@ -1,6 +1,6 @@
 /* cutpaper: layers of torn coloured paper with soft drop shadows. */
 :root{--bg:#efe3cf;--surface:#fbf5e8;--soft:#e4d4b6;--ink:#2b2a33;--muted:#575349;--line:rgba(43,42,51,.3);
-  --accent:#f2542d;--accent-ink:#9c2c0e;--on-accent:#1d1208;--primary:#b73a17;--on-primary:#fff;--good:#0c5c34;--warn:#744500;
+  --accent:#f2542d;--accent-ink:#9c2c0e;--on-accent:#1d1208;--primary:#b73a17;--on-primary:#fff;--good:#0c5c34;--warn:#744500;--bad:#a81f17;
   --radius:2px;--stroke:0 solid transparent;--shadow:none;--body:Georgia,"DejaVu Serif","Times New Roman",serif;
   --head-weight:700;--ease:cubic-bezier(.34,1.56,.64,1);--stage:#d8c6a4;--c2:#0a6f6e;--c3:#c08f00}
 .bar:not(.none){background:#0a6b6a;color:#fff;padding-bottom:28px;clip-path:polygon(0 0,100% 0,100% 90%,92% 96%,83% 91%,71% 98%,58% 92%,46% 99%,33% 93%,21% 98%,10% 92%,0 97%)}
@@ -19,4 +19,3 @@
 .track i{border-radius:0;transform:skewX(-20deg)}
 .msg p{box-shadow:4px 4px 0 rgba(0,0,0,.12)}
 .c-heading h2{font-family:var(--body)}
-.col-fill b{background:var(--bg)}  /* value sits above the column, on the page */

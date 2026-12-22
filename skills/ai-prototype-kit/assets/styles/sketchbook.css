@@ -18,4 +18,3 @@
 .track{border:2px solid var(--ink);border-radius:40% 6px/6px 40%}
 .track i{background:repeating-linear-gradient(135deg,var(--accent) 0 3px,transparent 3px 6px)}
 .c-divider::before,.c-divider::after{border-top-style:dashed}
-.col-fill b{background:var(--bg)}  /* value sits above the column, on the page */

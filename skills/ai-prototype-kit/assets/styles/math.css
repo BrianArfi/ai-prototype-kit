@@ -21,4 +21,3 @@
 .tag{border-width:2px;border-radius:99px}
 .chip{border-radius:99px}
 .track{border:2px solid var(--ink)}
-.col-fill b{background:var(--bg)}  /* value sits above the column, on the page */

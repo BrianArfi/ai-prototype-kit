@@ -17,4 +17,3 @@
 .btn.primary{background:var(--bg);color:var(--accent);border:2px solid var(--accent);outline:1px solid var(--accent);outline-offset:-6px}
 .btn.text{border-color:transparent}
 .row{border-bottom:1px dashed var(--line)}
-.col-fill b{background:var(--bg)}

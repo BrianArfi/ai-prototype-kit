@@ -54,7 +54,7 @@ def test_style_passes_the_check(browser, tmp_path, style):
 def test_style_file_is_small_and_offline(style):
     css = (ASSETS / 'styles' / (style + '.css')).read_text(encoding='utf-8')
     assert len(css.encode('utf-8')) < 6 * 1024
-    assert 20 <= len(css.splitlines()) <= 60 or style == 'typographic'
+    assert 15 <= len(css.splitlines()) <= 60
     assert not re.search(r'url\(\s*["\']?(?:https?:)?//|@import|@font-face', css)
 
 

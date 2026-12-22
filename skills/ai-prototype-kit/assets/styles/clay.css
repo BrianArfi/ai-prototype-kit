@@ -19,4 +19,3 @@
 .dock,.nav{border-top:0;border-radius:36px 36px 0 0;background:var(--surface);box-shadow:0 -6px 20px rgba(74,59,71,.16)}
 .track{box-shadow:inset 2px 3px 6px rgba(74,59,71,.25)}
 .col-fill{border-radius:99px;box-shadow:var(--shadow)}
-.col-fill b{background:var(--bg)}

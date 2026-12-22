@@ -15,6 +15,5 @@
 .dock,.nav{border-top:0;border-radius:32px 32px 0 0;background:var(--surface)}
 .panel{box-shadow:0 -10px 50px rgba(255,79,216,.35)}
 .col-fill{border-radius:99px 99px 0 0}
-.col-fill b{background:var(--bg)}
 .navbtn.on{color:var(--accent-ink)}
 .msg p{border-radius:24px 24px 24px 6px}
