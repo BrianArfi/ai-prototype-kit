@@ -4,6 +4,7 @@ import io
 import json
 import os
 import re
+import sys
 import tempfile
 import zipfile
 from pathlib import Path
@@ -392,7 +393,13 @@ def run(a, deck):
     import chrome
     try:
         return {'png': png, 'pdf': pdf, 'pptx': pptx, 'notes': notes}[a.do](a, deck)
-    except chrome.NoBrowser:
-        raise deck.Problem('%s needs Chrome or Edge and none was found. Install one, or set CHROME_PATH.' % a.do)
+    except chrome.NoBrowser as exc:
+        # no browser at all, or one that does not start: the message of chrome.py says which
+        print('[ERROR] %s needs Chrome or Edge. %s' % (a.do, exc), file=sys.stderr)
+        return 3
     except chrome.PageError as exc:
+        raise deck.Problem('the browser failed: %s. Run again.' % str(exc)[:200])
+    except OSError as exc:
+        if exc.filename:
+            raise
         raise deck.Problem('the browser failed: %s. Run again.' % str(exc)[:200])

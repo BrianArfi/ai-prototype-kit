@@ -41,7 +41,7 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
-__version__ = '1.1.1'
+__version__ = '1.1.2'
 
 
 class NoBrowser(RuntimeError):
@@ -376,7 +376,7 @@ def _sweep():
     """Remove profiles that an earlier run could not delete. A browser that still runs keeps its own."""
     for d in glob.glob(os.path.join(tempfile.gettempdir(), PROFILE + '*')):
         try:
-            if time.time() - os.path.getmtime(d) < 900:
+            if time.time() - os.path.getmtime(d) < 60:      # may be starting right now
                 continue
             try:
                 port = int((Path(d) / 'DevToolsActivePort').read_text().split('\n')[0])
@@ -510,7 +510,7 @@ class Browser:
         polite goodbye takes seconds on a busy machine."""
         if self.job and self.job.close():   # also ends the second process that Edge hands over to
             try:
-                self.proc.wait(5)
+                self.proc.wait(0.4)         # a busy Windows needs seconds to clear it away; nobody waits for that
             except Exception:
                 pass
         elif self.proc and self.proc.poll() is None:
@@ -531,9 +531,10 @@ class Browser:
                     pass
         if self.ws:
             self.ws.s.close()
-        for _ in range(8):                  # Windows keeps a lock for a moment; _sweep takes what is left
+        end = time.monotonic() + 0.4        # Windows keeps a lock for a moment; _sweep takes what is left
+        while True:
             shutil.rmtree(self.profile, ignore_errors=True)
-            if not os.path.isdir(self.profile):
+            if not os.path.isdir(self.profile) or time.monotonic() > end:
                 break
             time.sleep(0.05)
 

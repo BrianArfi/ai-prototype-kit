@@ -1,5 +1,6 @@
 {
 "meta": {
+  "type": "deck (may be left out; ai-prototype-kit reads the same file)",
   "title": "name of the deck",
   "author": "who presents",
   "style": "clean (default), ink, bold, soft, terminal or blueprint",

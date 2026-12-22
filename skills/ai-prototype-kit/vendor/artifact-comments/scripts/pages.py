@@ -93,7 +93,8 @@ def add(args):
     write_page(path, bom, out)
     print('%s %s: slug %s, %s' % ('updated' if found else 'added to', path, slug, how))
     if not args.inline:
-        print('next: publish %s next to the page, then: comments.py doctor --base URL' % CLIENT_JS)
+        first = '' if re.match(r'(https?:)?//', src, re.I) else ' with %s next to it' % CLIENT_JS
+        print('next: publish the page%s, then: comments.py doctor --base URL' % first)
     return 0
 
 

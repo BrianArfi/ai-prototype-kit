@@ -2,7 +2,7 @@
  "deck-visuals": {
   "name": "deck-visuals",
   "version": "2.0.0",
-  "commit": "885a4a42bbd0d96c95f69e8363114f606ae4e32c",
+  "commit": "684ea5e8ed12a6d7e815f2e231d1a8e6078ee29a",
   "uncommitted": false,
   "files": {
    "LICENSE": "1e30d0187a64186f356a8e0cc85ad195dddbf67c98ca3ae0263780fea2c4b280",
@@ -10,21 +10,21 @@
    "assets/engine.js": "3615d09166f88c63b8e2fd1670d397513db69a4030c5675e9ee73ecdf560fbff",
    "assets/icons-LICENSE.txt": "b495047bd93a9b06913511076f504daba17d5bbeb3e0650f3bb53a4220329c57",
    "assets/icons.json": "bb2e15ee59e63578338301e34470fa774cd979518bc3ae102c2429032f0ef0fc",
-   "assets/scenes.json": "fd556ad68835c830465739fdc33d7d4180268e274a3582e7d9d54cdc65e7afc2",
-   "scripts/chrome.py": "8ec13bb7aae373731d684a2201d4dd5196132d6dd703db097a300df24609c1af",
-   "scripts/deck.py": "86457f09f5b75a2a2493da288e9bb9303ea3db80932173b7ae3b5bf045c2a082",
-   "scripts/export.py": "c4321978ffd485c3a3d32ed34fad477528a231a480bc02e1e4f715fdfdcf6264",
+   "assets/scenes.json": "228a02cd4c3666c11683bbdd055f05922e7c00f90277be606f9c8dac8f96e2ab",
+   "scripts/chrome.py": "a22e5ebcd9c9814dbf3df46c2a5c53cd32e642c6bae2497a939e7318eb185b4e",
+   "scripts/deck.py": "8df656adfb3a41df30c5c1f311b1e8073419a11f8e89dd11dfd6d51a15308991",
+   "scripts/export.py": "6a3490795fbdbb5bd2554ebb66f4d5294ea832d5524cb6bbb5fe85724e8f43a7",
    "scripts/outline.py": "bc38ab0b79f808298e2f3f4f014e840b13a854df341b87272381b3c453cd2b26"
   }
  },
  "artifact-comments": {
   "name": "artifact-comments",
   "version": "2.0.0",
-  "commit": "242f36943a4ed3b799651ec71ad85e1aa7ab2280",
+  "commit": "09cd6ad1661bb4949d56cac49e6a860f0a706408",
   "uncommitted": false,
   "files": {
    "LICENSE": "1e30d0187a64186f356a8e0cc85ad195dddbf67c98ca3ae0263780fea2c4b280",
-   "assets/artifact-comments.js": "2fb1329bc6f5f54d77ad80fd38186a427cf3dd5da46b2671cd3fd996eeda23d9",
+   "assets/artifact-comments.js": "1e51c5ed26f50c744768e81d608a1e4194ff46090e6f2c5ddc7b3a1f2fbd2b14",
    "assets/functions/api/comments.js": "6dc1d19f7623916881d37c5df64317e092f32e722a0c49021ebf55d801d297cc",
    "assets/server/package.json": "02acdf970ae9568070a13fe2358ac4a00fbedeecc95911dd05c6a930f0a823b9",
    "assets/server/server.mjs": "9fc77a1552c933b1c17432d6acb5ff5b853439a00871193378fdd14275dc5499",
@@ -32,10 +32,10 @@
    "scripts/apply.py": "fb4bee939f6a0414b47b5605d7166b849877ff46ea9d533e9608d0d9db6aa2ef",
    "scripts/comments.py": "0f5a3c3c686930543a83d2716a38d9e2babb0a406c70245fedd0da22e2557d07",
    "scripts/comments_cli.py": "5521414838a8c76a48c4275abfc92b7c0e267265b755973e4d7b1dfbecda6c57",
-   "scripts/loop.py": "64b5c306e53679517892bd6ff7129fad365e478f256de8cc447ebc248893ae5f",
-   "scripts/owner.py": "14f9030b3a82022ce4b0bea224ea8524fdfd9525f9af169e363fd3a2d5fe5da7",
+   "scripts/loop.py": "f483dbfd1d9869bfd5f660aaeffea38fdc82b7ba75b8df95a2344bd988dbb964",
+   "scripts/owner.py": "7bdc8b2927606fb21831c550ec9a2a796d386ff5e7494963205a5dc792f0cdac",
    "scripts/page.py": "5e419ea43de09f4529594c15f8dfa3d18f504261b8fd8ce0cd3190b4070ab300",
-   "scripts/pages.py": "c99acb11f46c9ea4c11c5c14e1882e1d9b86f4426b4843b2d922c532360ffa66",
+   "scripts/pages.py": "fd463538b85bccd214d9c292880c3a142e60d0717a55245c3e8fc2db2b7086fa",
    "scripts/server.py": "c69ddd64858ca1d0ffa707af1c6f3433a96ac0bac35fe9bad270d24fbec1d816",
    "scripts/store.py": "873d275488a136b1effcd8d9551d45d867ec4d1936fd5b8ebd28fba5007fa974",
    "scripts/webhook.py": "d06d0886f83e89081634ebeba51e3faaa88321829084de5e1b54fd011b937344"

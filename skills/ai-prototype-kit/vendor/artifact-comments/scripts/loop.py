@@ -439,6 +439,8 @@ def export(source, state, args):
     # A BOM makes Excel read the CSV as UTF-8.
     path.write_bytes(text.encode('utf-8-sig' if args.format == 'csv' else 'utf-8'))
     print('%d comments -> %s' % (total, path.resolve()))
+    if not total:
+        print('no comments there yet. If you expect some, run this in the folder where you ran `open`, or add --db or --base')
     return 0
 
 

@@ -1222,8 +1222,12 @@
 		left = Math.max(lo, Math.min(left, hi - w));
 		var fab = root.querySelector('.fab').getBoundingClientRect();
 		var overFab = left < fab.right + m && left + w > fab.left - m;
-		var floor = overFab ? fab.top - m : innerHeight - m;
-		var top = Math.max(m, Math.min(y - 24, floor - h));
+		var floor = overFab ? fab.top - m : innerHeight - m, top = y - 24;
+		if (left < x) {                    // it would cover the words before the pin: under their line, or above it
+			if (y + 56 + h <= floor) top = y + 56;
+			else if (y - 12 - h >= m) top = y - 12 - h;
+		}
+		top = Math.max(m, Math.min(top, floor - h));
 		box.style.left = left + 'px';
 		box.style.top = top + 'px';
 	}
@@ -1367,11 +1371,16 @@
 		renderPanel();
 		focusOn(bubble);
 		schedule(400);
-		if (!jump) return;
+		var small = media('(max-width:640px)');
+		if (!jump && !small) return;
 		locate(t.root).then(function (found) {
 			if (openId !== id) return;
+			if (found && !jump) {              // a tap on a pin: scroll only when the sheet covers the words
+				var r = found.getBoundingClientRect();
+				if (r.top > 0 && r.bottom < innerHeight * .38) return;
+			}
 			if (found) {
-				try { found.scrollIntoView({ block: media('(max-width:640px)') ? 'start' : 'center', inline: 'nearest',
+				try { found.scrollIntoView({ block: small ? 'start' : 'center', inline: 'nearest',
 					behavior: media('(prefers-reduced-motion:reduce)') ? 'instant' : 'smooth' }); } catch (e) { found.scrollIntoView(); }
 				flashEl = found; flashUntil = Date.now() + 1800;
 				bubble._placed = false;
@@ -1517,6 +1526,9 @@
 					if (path[i] && path[i].tagName === 'FORM') { e.preventDefault(); path[i].requestSubmit ? path[i].requestSubmit() : path[i].onsubmit(e); break; }
 				}
 			}
+			// Focus on one of our buttons with nothing open (a pin, after Escape closed its thread): the
+			// page keeps its own keys, so an arrow still turns the slide.
+			if (!composer && !openId && !typing(e) && !/^(Enter| |Spacebar|Tab)$/.test(e.key)) return;
 			e.stopImmediatePropagation();
 			return;
 		}
@@ -1535,14 +1547,17 @@
 		}
 	}
 	function confirmDrop() { return window.confirm(T('dropAsk')); }
+	function typing(e) {
+		var t = e.composedPath ? e.composedPath()[0] : e.target;
+		return !!t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
+	}
 
 	// `c` starts a comment. Bubble phase, so the page's own handlers come first
 	// and can keep the key with preventDefault; data-keys="off" turns it off.
 	function onShortcut(e) {
 		if (e.key !== 'c' || e.defaultPrevented || e.repeat || e.ctrlKey || e.metaKey || e.altKey ||
 				ds.keys === 'off' || fromUi(e) || picking || composer) return;
-		var t = e.composedPath ? e.composedPath()[0] : e.target;
-		if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+		if (typing(e)) return;
 		e.preventDefault();   // or the letter lands in the field that gets the focus
 		if (!commentOnSelection()) setPicking(true);
 	}

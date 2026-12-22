@@ -11,7 +11,8 @@
   setup   --project P                   Cloudflare only: create the KV namespace if
                                         missing and bind it to a Pages project
 
-Two backends, picked with --backend:
+Comments that `comments.py open` keeps on this computer need nothing: run list,
+delete or restore in that folder. For a server, pick one with --backend:
 
   cloudflare (default)  the Pages Function in assets/functions/api/comments.js.
       Reading one page through --base needs nothing: it calls the public GET.
@@ -28,6 +29,7 @@ Two backends, picked with --backend:
       token reads through the public GET, as on Cloudflare.
 
 Examples:
+  comments_cli.py list
   comments_cli.py list --base https://site.example --slug my-page
   comments_cli.py --backend node --base http://127.0.0.1:8787 --token T list
   comments_cli.py --backend node --base http://127.0.0.1:8787 --token T delete --slug my-page --id ID
@@ -175,11 +177,43 @@ class NodeAdmin:
         return self.call('GET', '/api/comments/admin' + q).get('pages', {})
 
 
+class LocalAdmin:
+    """The same calls on the comments file that `comments.py open` keeps on this computer."""
+
+    def __init__(self, db):
+        import store
+        self.bad, self.store = store.Bad, store.Store(db)
+
+    def call(self, method, path, body=None):
+        try:
+            return self.store.admin_action(path.rsplit('/', 1)[1], body)
+        except self.bad as e:
+            sys.exit(str(e))
+
+    def pages(self, slug=None):
+        return self.store.admin_list(slug or '')['pages']
+
+
+def local_store(args):
+    """The comments file on this computer, when nothing on the command line or in the environment names a server."""
+    if (args.cmd not in ('list', 'delete', 'restore') or args.backend or args.creds or args.namespace_id
+            or getattr(args, 'base', None) or getattr(args, 'token', None)
+            or any(os.environ.get(k) for k in ('CF_API_TOKEN', 'ARTIFACT_COMMENTS_TOKEN'))):
+        return None
+    import loop
+    try:
+        return loop.find_db()
+    except loop.Problem as e:
+        sys.exit(f'{e}\n  or run this inside one of these folders')
+
+
 def node_token(args):
     return getattr(args, 'token', None) or os.environ.get('ARTIFACT_COMMENTS_TOKEN')
 
 
 def node_admin(args):
+    if args.db:
+        return LocalAdmin(args.db)
     token = node_token(args)
     if not getattr(args, 'base', None) or not token:
         sys.exit('--backend node needs --base <server URL> and --token (or ARTIFACT_COMMENTS_TOKEN).')
@@ -251,7 +285,7 @@ def print_page(slug, comments, title=None):
 # ---------------------------------------------------------------- commands
 def cmd_list(args):
     titles = dict(t.split('=', 1) for t in (args.title or []))
-    if args.backend == 'node' and (node_token(args) or not args.slug):
+    if args.backend == 'node' and (args.db or node_token(args) or not args.slug):
         admin = node_admin(args)
         slugs = args.slug or sorted(admin.pages())
         total = 0
@@ -394,8 +428,9 @@ def cmd_setup(args):
 def main(argv=None, prog=None):
     ap = argparse.ArgumentParser(prog=prog, description='Owner tools for artifact-comments',
                                  formatter_class=argparse.RawDescriptionHelpFormatter, epilog=__doc__)
-    ap.add_argument('--backend', choices=('cloudflare', 'node', 'python'), default='cloudflare',
-                    help='which server holds the comments (default: cloudflare)')
+    ap.add_argument('--backend', choices=('cloudflare', 'node', 'python'),
+                    help='which server holds the comments (default: the comments `open` keeps in this folder, '
+                         'else cloudflare)')
     ap.add_argument('--creds', help='cloudflare: JSON file with api_token, account_id, kv_namespace_id')
     ap.add_argument('--namespace-id', default=None, help='cloudflare: KV namespace id')
     ap.add_argument('--namespace-title', default=DEFAULT_TITLE, help='cloudflare: KV namespace title')
@@ -435,9 +470,16 @@ def main(argv=None, prog=None):
     p.add_argument('--project', required=True)
     p.set_defaults(func=cmd_setup)
 
+    for p in sub.choices.values():
+        p.epilog = ('Comments of `comments.py open` on this computer: nothing more to add. A server: put --backend '
+                    'cloudflare, node or python and its flags before the command, see '
+                    'references/owner.md.')
     a = ap.parse_args(argv)
-    if a.backend == 'python':
-        a.backend = 'node'  # the Python server has the same owner endpoints
+    a.db = local_store(a)
+    if a.db:
+        print(f'comments on this computer: {a.db}', file=sys.stderr)
+    # the Python server and the local file have the same owner calls as the Node server
+    a.backend = 'node' if a.db or a.backend == 'python' else a.backend or 'cloudflare'
     check_backend(a)
     return a.func(a)
 

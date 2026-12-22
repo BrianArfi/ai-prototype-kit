@@ -199,6 +199,8 @@ def parse(text):
                 outline.tail_attrs(it, keys)
     bad = outline.validate(doc, cat)
     meta = doc['meta']
+    if meta.get('type', 'deck') != 'deck':
+        bad.append('header: "type: %s" is not a deck. ai-prototype-kit builds mockups and pages' % meta['type'])
     if meta.get('style', 'clean') not in STYLES:
         bad.append('header: style "%s" is not known.%s Use: %s' % (meta['style'], outline._near(meta['style'], STYLES), ', '.join(STYLES)))
     for pair in re.split(r',(?=\s*[a-z]+\s*=)', meta.get('words', '')) if meta.get('words') else []:
@@ -401,8 +403,8 @@ def report(doc, html, sheet, as_json=False, no_check=False, name=None):
         import chrome
         try:
             found += browser_check(html, sheet, doc['meta'].get('theme', 'light'))
-        except chrome.NoBrowser:
-            skipped = 'no Chrome or Edge here, so the layout was not checked (text checks ran)'
+        except chrome.NoBrowser as exc:
+            skipped = 'the layout was not checked, text checks ran. %s' % str(exc)[:200]
         except chrome.PageError as exc:
             skipped = 'the browser check failed: %s' % str(exc)[:200]
     if skipped:
@@ -450,7 +452,7 @@ def build(a):
         raise Problem('the output would overwrite the text. Name another file with -o deck.html')
     page, doc = render(text, src.resolve().parent)
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(page, encoding='utf-8', newline='\n')
+    out.write_bytes(page.encode('utf-8'))
     report(doc, out, out.with_name(out.stem + '-sheet.png'), a.json, a.no_check)
     if a.open:
         import webbrowser
@@ -474,7 +476,7 @@ def check(a):
         with tempfile.TemporaryDirectory() as tmp:
             page, doc = render(read(path), path.resolve().parent)
             out = Path(tmp) / (path.stem + '.html')
-            out.write_text(page, encoding='utf-8', newline='\n')
+            out.write_bytes(page.encode('utf-8'))
             n = report(doc, out, None, a.json, name=path)
     return 3 if n is None else 1 if n else 0
 
@@ -484,7 +486,7 @@ def unpack(a):
     text, out = source_of(path), Path(a.out) if a.out else path.with_suffix('.md')
     if out.exists() and out.read_text(encoding='utf-8-sig') != text:
         raise Problem('%s exists and is different. Name another file with -o.' % out)
-    out.write_text(text, encoding='utf-8', newline='\n')
+    out.write_bytes(text.encode('utf-8'))
     print('%s  the text of the deck. Change it, then: deck.py build %s' % (out, out))
     return 0
 
@@ -517,7 +519,8 @@ def new(a):
         example = [line for line in kinds[kind]['example'].split('\n')
                    if not line.startswith(('# ', '@', 'art:', '!['))]
         parts.append('# %s\n@%s\n%s\n> What you say on this slide.\n' % (title, kind, '\n'.join(example)))
-    out.write_text('\n'.join(parts), encoding='utf-8', newline='\n')
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_bytes('\n'.join(parts).encode('utf-8'))
     print('%s  %s %s story, %d slides. Edit it, then: deck.py build %s' % (out, 'an' if a.story[0] in 'aeiou' else 'a', a.story, len(STORIES[a.story]), out))
     return 0
 
@@ -531,7 +534,7 @@ def scenes(a):
     cat = catalog()
     if a.write:
         REFERENCE.parent.mkdir(parents=True, exist_ok=True)
-        REFERENCE.write_text(reference(), encoding='utf-8', newline='\n')
+        REFERENCE.write_bytes(reference().encode('utf-8'))
         print('%s  %d scenes' % (REFERENCE, len(cat['kinds'])))
         return 0
     if not a.names:
