@@ -1,0 +1,21 @@
+/* riso: two-ink print, offset plates, halftone dots, all caps. */
+:root{--bg:#f3eee3;--surface:#f3eee3;--soft:#e6e0d2;--ink:#1b1b2f;--muted:#4f4e60;--line:rgba(43,68,255,.45);
+  --accent:#ff5a36;--accent-ink:#b02e10;--on-accent:#1b1b2f;--primary:#2b44ff;--on-primary:#fff;--good:#0f6b4a;--warn:#7a4600;
+  --radius:0px;--stroke:3px solid #2b44ff;--shadow:6px 5px 0 #ff5a36;--label:var(--mono);--head-weight:900;--ease:steps(1,end);--stage:#dbd3c0;--c1:#ff5a36;--c2:#2b44ff;--c3:#00a878}
+.screen{background-image:radial-gradient(circle,rgba(255,90,54,.22) 0 1.5px,transparent 2px);background-size:9px 9px}
+.bar h1,.c-heading h2,.panel h3{text-transform:uppercase;color:#2b44ff;text-shadow:3px 2px 0 rgba(255,90,54,.75)}
+.label,.tag,.btn,.row .main b,.navbtn,.chip,.tabbtn{text-transform:uppercase}
+.c-card,.gtile,.stats,.c-banner,.c-receipt{background-image:radial-gradient(circle,rgba(43,68,255,.2) 0 1.6px,transparent 2px),linear-gradient(transparent,transparent);background-size:8px 8px;background-position:right bottom}
+.lead,.avatar{background:#ff5a36;color:#1b1b2f;border:0;border-radius:50%;box-shadow:4px 3px 0 #2b44ff}
+.row{border-bottom:3px solid #2b44ff}
+.btn{border:3px solid #2b44ff}
+.btn.text{border-color:transparent}
+.btn.primary{background:#ff5a36;color:#1b1b2f;box-shadow:6px 5px 0 #2b44ff}
+.bar:not(.none){border-bottom:14px solid #ff5a36}
+.dock,.nav{border-top:3px solid #2b44ff}
+.navbtn.on{color:#2b44ff}
+.tag{border-width:2px}
+.track{border:2px solid #2b44ff}
+.track i{background:#ff5a36}
+.panel{border-top:10px solid #2b44ff}
+.col-fill b{background:var(--bg)}  /* value sits above the column, on the page */

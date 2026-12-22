@@ -1,0 +1,21 @@
+/* sketchbook: pencil on ruled paper, wobbly double outlines, hatching. */
+:root{--bg:#f7f4ec;--surface:#fbf9f2;--soft:#ece8dc;--ink:#2a2620;--muted:#5f5a51;--line:rgba(42,38,32,.35);
+  --accent:#2f6fb0;--accent-ink:#235a92;--on-accent:#fff;--primary:#2a2620;--on-primary:#fbf9f2;
+  --radius:6px;--stroke:2px solid var(--ink);--head:Georgia,"DejaVu Serif","Times New Roman",serif;--label:var(--mono);
+  --head-weight:400;--head-track:0;--ease:steps(12,end);--stage:#dcd7c8}
+.screen{background-image:linear-gradient(90deg,transparent 14px,rgba(192,86,43,.45) 14px 16px,transparent 16px),repeating-linear-gradient(transparent 0 27px,rgba(47,111,176,.2) 27px 28px)}
+.bar h1,.c-heading h2,.panel h3{font-style:italic}
+.c-card,.gtile,.stats,.c-banner,.c-receipt,.input,.chip,.btn,.lead,.tag{border-radius:255px 14px 225px 14px/14px 225px 14px 255px}
+.c-card,.gtile,.stats,.c-banner,.c-receipt{box-shadow:4px 3px 0 -1px var(--bg),4px 3px 0 0 rgba(42,38,32,.55)}
+.row{border-bottom:2px solid var(--line);border-radius:0 0 60% 40%/0 0 5px 3px}
+.btn{border:2px solid var(--ink);box-shadow:3px 4px 0 -1px var(--bg),3px 4px 0 0 rgba(42,38,32,.6)}
+.btn.text{border-color:transparent;box-shadow:none}
+.btn.primary{background:repeating-linear-gradient(135deg,transparent 0 5px,rgba(255,255,255,.14) 5px 7px) var(--primary)}
+.lead,.avatar,.gtile .art,.c-image .frame{background-image:repeating-linear-gradient(135deg,rgba(47,111,176,.35) 0 2px,transparent 2px 8px)}
+.avatar{background-color:var(--surface)}
+.dock,.nav{border-top:2px solid var(--ink)}
+.navbtn.on{text-decoration:underline wavy var(--accent) 2px;text-underline-offset:5px}
+.track{border:2px solid var(--ink);border-radius:40% 6px/6px 40%}
+.track i{background:repeating-linear-gradient(135deg,var(--accent) 0 3px,transparent 3px 6px)}
+.c-divider::before,.c-divider::after{border-top-style:dashed}
+.col-fill b{background:var(--bg)}  /* value sits above the column, on the page */

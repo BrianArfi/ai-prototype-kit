@@ -11,7 +11,26 @@ import outline
 from . import catalog, widgets
 
 DEVICES = ('phone', 'tablet', 'desktop', 'kiosk')
-STYLES = ('typographic',)
+# name -> what it looks like and what it suits (printed by `kit.py styles`)
+STYLES = {
+    'typographic': 'Swiss type, hairlines, one red accent: business and finance, the safe default',
+    'math': 'cream graph paper, ink outlines, red underlines: lessons and explaining numbers',
+    'cutpaper': 'torn coloured paper layers, serif text: warm consumer apps and onboarding',
+    'sketchbook': 'pencil on ruled paper, wobbly double lines: early ideas that may still change',
+    'riso': 'two-ink print, offset plates, halftone, all caps: launches and events',
+    'terminal': 'green on black, prompts and scanlines: developer and AI tools',
+    'isometric': '3D blocks on a 30 degree grid: systems and flows',
+    'blueprint': 'white lines on navy, corner marks, mono caps: technical plans',
+    'brutalist': 'thick black borders, hard shadows, loud colour: promos and bold consumer apps',
+    'whiteboard': 'marker outlines and handwriting on a framed board: workshops and brainstorms',
+    'liquid': 'glowing blobs and gradient pills, dark: launches that should feel alive',
+    'holo': 'iridescent neon edges over a grid floor, dark: AI and future concepts',
+    'glass': 'frosted panels over colour orbs: calm premium apps',
+    'clay': 'puffy pastel shapes: friendly apps, kids, health',
+    'ascii': 'line-printer paper with +---+ borders: developer tools and indie projects',
+    'pixel': '16-colour pixel blocks, dark: games and nostalgic products',
+    'artdeco': 'gold on navy, serif caps, chamfered frames: luxury and finance',
+}
 _HEAD = re.compile(r'^#\s+(.+)$')
 _COMP = re.compile(r'^([a-z][a-z0-9_-]*):(?:\s+(.*))?$')
 _SET = re.compile(r'(?:^|\s+)set\s+((?:[\w-]+=[^\s]*\s*)+)$')
