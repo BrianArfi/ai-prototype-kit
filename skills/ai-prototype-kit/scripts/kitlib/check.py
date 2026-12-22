@@ -41,6 +41,10 @@ def static(doc, source):
             elif go['kind'] in ('sheet', 'dialog') and go['to'] not in overlays:
                 add(go['line'], 'there is no %s "%s". Add a "# %s:%s" block' % (go['kind'], go['to'], go['kind'], go['to']))
         for c in s['comps']:
+            for piece in [c] + c['items'] + c['rows']:
+                missing = render.no_icon(piece['attrs'].get('icon'))
+                if missing:
+                    add(piece['line'], missing)
             if c['kind'] == 'button' and not c['go']:
                 add(c['line'], 'button "%s" does nothing. Add "-> target", or "-> off" when that is meant' % c['text'])
             if c['kind'] == 'buttons':

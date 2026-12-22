@@ -308,21 +308,23 @@ input::placeholder,textarea::placeholder{color:var(--muted)}
 #notes{position:fixed;right:16px;top:16px;width:280px;max-width:80vw;padding:16px;background:#fff;color:#111;border:1px solid #ccc;
   font:14px/1.5 var(--sans);z-index:30}
 #map{position:fixed;inset:0;overflow:auto;background:var(--stage);z-index:20;padding:40px}
-#map header{margin-bottom:56px}
+#map>header{margin-bottom:56px}
 #map h2{font:var(--head-weight) 28px/1.1 var(--head);letter-spacing:var(--head-track)}
-#map header p{color:var(--ink);font:13px var(--label);margin-top:4px}
-#map .grid{position:relative;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,max-content));gap:88px 40px;align-items:start}
+#map>header p{color:var(--ink);font:13px var(--label);margin-top:4px}
+#map .grid{position:relative;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,max-content));gap:104px 64px;align-items:start;padding:0 80px 24px 0}
 .tile{cursor:pointer}
 .tile figcaption{display:flex;gap:8px;align-items:center;margin-bottom:12px;font:700 15px var(--sans)}
 .tile figcaption b{min-width:28px;height:28px;padding:0 8px;display:grid;place-items:center;background:#17171a;color:#fff;font:700 12px var(--label)}
 .mini{transform:scale(var(--scale));transform-origin:0 0;box-shadow:none;pointer-events:none}
 .arrows{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
-.arrows path{fill:none;stroke:var(--accent);stroke-width:2}
-.arrows marker path{fill:var(--accent);stroke:none}
+.arrows path{fill:none;stroke:var(--accent-ink,var(--accent));stroke-width:2}
+.arrows circle{fill:var(--accent-ink,var(--accent))}
+.arrows text{font:600 12px var(--sans);fill:var(--ink);stroke:var(--stage);stroke-width:4px;paint-order:stroke}
+.arrows marker path{fill:var(--accent-ink,var(--accent));stroke:none}
 body.sheet{overflow:visible}
 .sheet #map{position:absolute;inset:auto;left:0;top:0;width:max-content;overflow:visible}
-.sheet #map header{margin-bottom:32px}
-.sheet #map .grid{gap:40px}
+.sheet #map>header{margin-bottom:32px}
+.sheet #map .grid{gap:40px;padding:0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* ---------- desktop: a wide page, buttons as wide as their words, a form that stays readable */

@@ -325,29 +325,49 @@
     return t;
   }
 
+  /* Arrows run in the gutters, never over a screen: out of the frame at the height of the button, through the
+     column gap and the row gap, into the next screen from above. A long way carries the words of its button. */
   function arrows(grid) {
     var NS = 'http://www.w3.org/2000/svg', svg = doc.createElementNS(NS, 'svg'), box = grid.getBoundingClientRect();
+    var at = {}, order = [], done = {}, sides = {}, lanes = {};
+    function add(name, attrs, text) {
+      var e = doc.createElementNS(NS, name);
+      Object.keys(attrs).forEach(function (k) { e.setAttribute(k, attrs[k]); });
+      if (text) e.textContent = text;
+      svg.appendChild(e);
+    }
     svg.setAttribute('class', 'arrows');
     svg.setAttribute('width', grid.scrollWidth);
     svg.setAttribute('height', grid.scrollHeight);
     svg.innerHTML = '<defs><marker id="tip" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto">' +
       '<path d="M0 0L8 4L0 8z"/></marker></defs>';
-    var done = {};
     $$('.tile', grid).forEach(function (t) {
-      var from = t.getAttribute('data-tile');
+      var f = $('.device', t).getBoundingClientRect(), top = t.getBoundingClientRect().top - box.top;
+      var a = { left: f.left - box.left, right: f.right - box.left, top: top, el: t };
+      a.mid = (a.left + a.right) / 2;
+      order.push(at[t.getAttribute('data-tile')] = a);
+    });
+    $$('.tile', grid).forEach(function (t) {
+      var from = t.getAttribute('data-tile'), a = at[from];
       $$('[data-go]', t).forEach(function (el) {
-        var go = el.getAttribute('data-go'), to = el.getAttribute('data-to');
+        var go = el.getAttribute('data-go'), to = el.getAttribute('data-to'), r = (el.hidden ? el.parentNode : el).getBoundingClientRect();
         if (go === 'next') to = ids[ids.indexOf(from) + 1];
-        if (!/^(screen|sheet|dialog|next)$/.test(go) || !to || to === from || done[from + '>' + to] || el.closest('.nav')) return;
-        var goal = $('.tile[data-tile="' + to + '"] .frame', grid), a = (el.hidden ? el.parentNode : el).getBoundingClientRect();
-        if (!goal || !a.width) return;
+        if (!/^(screen|sheet|dialog|next)$/.test(go) || !at[to] || to === from || done[from + '>' + to] || el.closest('.nav') || !r.width) return;
         done[from + '>' + to] = 1;
-        var b = goal.getBoundingClientRect(), x1 = a.left + a.width / 2 - box.left, y1 = a.top + a.height / 2 - box.top;
-        var x2 = b.left + b.width / 2 - box.left, y2 = b.top - box.top - 4;
-        var p = doc.createElementNS(NS, 'path'), lift = Math.min(y1, y2) - 48;
-        p.setAttribute('d', 'M' + x1 + ' ' + y1 + 'C' + x1 + ' ' + lift + ' ' + x2 + ' ' + lift + ' ' + x2 + ' ' + y2);
-        p.setAttribute('marker-end', 'url(#tip)');
-        svg.appendChild(p);
+        var b = at[to], y = r.top + r.height / 2 - box.top, row = Math.round(b.top);
+        add('circle', { cx: a.right, cy: y, r: 4 });
+        if (order.indexOf(b) === order.indexOf(a) + 1 && Math.abs(a.top - b.top) < 4) {
+          add('path', { d: 'M' + a.right + ' ' + y + 'H' + (b.left - 3), 'marker-end': 'url(#tip)' });
+          return;
+        }
+        var side = sides[Math.round(a.right)] = (sides[Math.round(a.right)] || 0) + 1, lane = lanes[row] = (lanes[row] || 0) + 1;
+        var x = a.right + 8 + (side - 1) % 6 * 8, gap = b.top - 10 - ((lane - 1) % 5 + 1) * 16;
+        var end = b.mid + ((lane - 1) % 5 - 2) * 14, h = end > x ? 1 : -1, v = gap > y ? 1 : -1, q = 6;
+        add('path', { d: 'M' + a.right + ' ' + y + 'H' + (x - q) + 'Q' + x + ' ' + y + ' ' + x + ' ' + (y + v * q) + 'V' + (gap - v * q) +
+          'Q' + x + ' ' + gap + ' ' + (x + h * q) + ' ' + gap + 'H' + (end - h * q) + 'Q' + end + ' ' + gap + ' ' + end + ' ' + (gap + q) +
+          'V' + (b.top - 3), 'marker-end': 'url(#tip)' });
+        var words = (el.hidden ? el.parentNode : $('b', el) || $('span', el) || el).textContent.trim().replace(/\s+/g, ' ');
+        if (words) add('text', { x: b.mid - h * 44, y: gap + 4, 'text-anchor': h > 0 ? 'end' : 'start' }, words.length > 26 ? words.slice(0, 25) + '\u2026' : words);
       });
     });
     grid.appendChild(svg);
@@ -357,12 +377,16 @@
     var map = $('#map');
     map.innerHTML = '<header><h2></h2><p></p></header><div class="grid"></div>';
     $('h2', map).textContent = doc.title;
-    $('p', map).textContent = data.screens.length + ' screens' + (data.overlays.length ? ', ' + data.overlays.length + ' overlays' : '');
+    $('p', map).textContent = data.screens.length + ' screens' + (data.overlays.length ? ', ' + data.overlays.length + (data.overlays.length > 1 ? ' overlays' : ' overlay') : '');
     var grid = $('.grid', map);
     var count = data.screens.length + data.overlays.length;
     if (opts.cols) grid.style.gridTemplateColumns = 'repeat(' + Math.min(opts.cols, count) + ', max-content)';
     data.screens.forEach(function (s, i) { grid.appendChild(tile(s, i + 1, opts.scale, false)); });
     data.overlays.forEach(function (s) { grid.appendChild(tile(s, 0, opts.scale, true)); });
+    if (!opts.cols) {                   // as many columns as fit, each as wide as the widest screen
+      var wide = Math.max.apply(0, $$('.frame', grid).map(function (f) { return parseFloat(f.style.width); }));
+      grid.style.gridTemplateColumns = 'repeat(auto-fill, ' + Math.ceil(wide) + 'px)';
+    }
     map.hidden = false;
     if (opts.arrows) arrows(grid);
   }
@@ -448,9 +472,19 @@
   };
 
   /* ---------- the check, run by kit.py in a headless browser. */
-  function colour(c) {
-    var m = c.match(/[\d.]+/g);
-    return m ? { r: +m[0], g: +m[1], b: +m[2], a: m.length > 3 ? +m[3] : 1 } : { r: 0, g: 0, b: 0, a: 0 };
+  var known = {}, paint;
+  function colour(c) {                  // also color(srgb ...), which is what color-mix() turns into
+    if (known[c]) return known[c];
+    var m = /^rgb/.test(c) && c.match(/[\d.]+/g);
+    if (!m) {
+      paint = paint || doc.createElement('canvas').getContext('2d', { willReadFrequently: true });
+      paint.clearRect(0, 0, 1, 1);
+      paint.fillStyle = c;
+      paint.fillRect(0, 0, 1, 1);
+      m = Array.from(paint.getImageData(0, 0, 1, 1).data);
+      m[3] /= 255;
+    }
+    return known[c] = { r: +m[0], g: +m[1], b: +m[2], a: m.length > 3 ? +m[3] : 1 };
   }
   function lum(c) {
     var f = function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };

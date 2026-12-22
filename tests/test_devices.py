@@ -5,7 +5,8 @@ from pathlib import Path
 
 import pytest
 
-SKILL = Path(__file__).resolve().parents[1] / 'skills' / 'ai-prototype-kit'
+ROOT = Path(__file__).resolve().parents[1]
+SKILL = ROOT / 'skills' / 'ai-prototype-kit'
 sys.path.insert(0, str(SKILL / 'scripts'))
 
 import chrome  # noqa: E402
@@ -92,5 +93,29 @@ def test_example_has_no_problems(browser, tmp_path, name):
     try:
         tab.goto(str(out))
         assert tab.eval('window.kit.check()') == []
+    finally:
+        tab.close()
+
+
+CROSSED = """() => { const g = document.querySelector('#map .grid'), b = g.getBoundingClientRect();
+  const frames = [...g.querySelectorAll('.device')].map(f => f.getBoundingClientRect()); let bad = 0, n = 0;
+  g.querySelectorAll('.arrows > path').forEach(p => { n++; const len = p.getTotalLength();
+    for (let i = 0; i <= 200; i++) { const q = p.getPointAtLength(len * i / 200), x = q.x + b.left, y = q.y + b.top;
+      if (frames.some(f => x > f.left + 2 && x < f.right - 2 && y > f.top + 2 && y < f.bottom - 2)) { bad++; break; } } });
+  return [n, bad]; }"""
+
+
+@pytest.mark.parametrize('name', ['home-repair', 'bakery-orders', 'clinic-kiosk'])
+def test_map_arrows_stay_between_the_screens(browser, tmp_path, name):
+    src = ROOT / 'examples' / (name + '.md')
+    out = tmp_path / 'x.html'
+    text = src.read_text(encoding='utf-8')
+    out.write_text(render.page(screens.parse(text), text, src.parent)[0], encoding='utf-8')
+    tab = browser.tab(1500, 1100)
+    try:
+        tab.goto(out)
+        tab.eval("document.dispatchEvent(new KeyboardEvent('keydown', {key: 'm', bubbles: true}))")
+        arrows, bad = tab.eval('(%s)()' % CROSSED)
+        assert arrows >= 5 and bad == 0
     finally:
         tab.close()

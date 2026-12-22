@@ -1,6 +1,7 @@
 # python-ok: public skill, runs on strangers' machines with no build step; plugin directories reject binaries
 """Draw the parsed screens into one self-contained HTML file."""
 import base64
+import difflib
 import html
 import json
 import mimetypes
@@ -10,11 +11,19 @@ from pathlib import Path
 from . import ASSETS, __version__, widgets
 
 _ICONS = None
-NAV_ICONS = {'home': 'house', 'today': 'house', 'inbox': 'inbox', 'issues': 'list-todo', 'tasks': 'list-todo',
-             'summary': 'chart-column', 'stats': 'chart-column', 'reports': 'chart-column', 'profile': 'user',
-             'me': 'user', 'settings': 'settings', 'search': 'search', 'chat': 'message-circle',
-             'team': 'users', 'people': 'users', 'calendar': 'calendar', 'map': 'map', 'alerts': 'bell',
-             'handover': 'arrow-left-right', 'confirm': 'check-check', 'history': 'history', 'orders': 'package', 'record': 'mic'}
+# icon: words of a tab that get it when the text names no icon (English and Indonesian)
+NAV_WORDS = {
+    'house': 'home today start beranda utama', 'list-todo': 'issue task todo tugas masalah', 'briefcase': 'job work kerja pekerjaan',
+    'chart-column': 'summary stat report ringkasan laporan statistik', 'chart-line': 'insight analytics sale penjualan trend',
+    'user': 'profile me account you profil akun saya', 'users': 'team people customer client staff tim pelanggan anggota member',
+    'settings': 'setting pengaturan setelan', 'search': 'search find explore cari', 'message-circle': 'chat message pesan',
+    'bell': 'alert notification notifikasi pemberitahuan', 'calendar': 'calendar schedule booking visit jadwal kunjungan kalender',
+    'circle-plus': 'new add create baru tambah buat', 'package': 'order product stock pesanan produk stok barang',
+    'credit-card': 'pay payment bayar pembayaran', 'history': 'history past riwayat', 'map': 'map route peta rute',
+    'heart': 'favourite favorite saved favorit', 'book-open': 'learn lesson course class belajar kelas materi',
+    'circle-help': 'help support bantuan', 'check-check': 'confirm done selesai', 'arrow-left-right': 'handover',
+    'mic': 'record rekam', 'list': 'list all daftar semua', 'layout-dashboard': 'dashboard overview dasbor'}
+NAV_ICONS = {w: name for name, words in NAV_WORDS.items() for w in words.split()}
 TONE_ICONS = {'good': 'circle-check', 'warn': 'triangle-alert', 'bad': 'octagon-alert', 'info': 'info'}
 
 
@@ -29,10 +38,36 @@ def inline(s):
     return re.sub(r'`([^`]+)`', r'<code>\1</code>', s)
 
 
-def icon(name, cls='ic'):
+def library():
     global _ICONS
     if _ICONS is None:
         _ICONS = json.loads((ASSETS / 'icons.json').read_text(encoding='utf-8'))
+        _ICONS['icons'].setdefault('dot', '<circle cx="12" cy="12" r="3.5" fill="currentColor" stroke="none"/>')
+    return _ICONS
+
+
+def no_icon(name):
+    """What to say about an icon that is not in the library, or ''. It would be a silent empty circle."""
+    names = {*library()['icons'], *library().get('alias', {})}
+    if not name or name in names:
+        return ''
+    near = difflib.get_close_matches(name, sorted(names), 3, 0.4)
+    near += [n for n in sorted(names) if n not in near and set(n.split('-')) & set(name.split('-'))][:3]
+    return 'there is no icon "%s". Close: %s' % (name, ', '.join(near[:4]) or 'check, clock, users, file')
+
+
+def nav_icon(text):
+    """An icon for a tab that names none: from its words, else a small dot."""
+    words = re.findall(r'[a-z]+', text.lower())
+    for w in words + [w[:-1] for w in words if w.endswith('s')]:
+        hit = NAV_ICONS.get(w) or library()['alias'].get(w) or (w if w in library()['icons'] else '')
+        if hit:
+            return hit
+    return 'dot'
+
+
+def icon(name, cls='ic'):
+    library()
     name = _ICONS.get('alias', {}).get(name, name)
     body = _ICONS['icons'].get(name) or _ICONS['icons']['circle']
     return ('<svg class="%s" viewBox="%s" fill="none" stroke="currentColor" stroke-width="1.8" '
@@ -144,7 +179,7 @@ def c_people(c, ctx):
 
 
 def c_button(c, ctx):
-    kind = next((f for f in c['flags'] if f != 'off'), 'primary')
+    kind = next((f for f in c['flags'] if f != 'off'), 'secondary' if c.get('second') else 'primary')
     ic = icon(c['attrs']['icon']) if c['attrs'].get('icon') else ''
     return '<div%s><button type="button" class="btn %s" data-line="%d"%s>%s<span>%s</span></button></div>' % (
         common(c, 'c c-button'), kind, c['line'], go_attrs(c['go']), ic, inline(c['text']))
@@ -331,7 +366,7 @@ def bar(c):
 def nav(c):
     out = []
     for it in c['items'] + c['rows']:
-        name = it['attrs'].get('icon') or NAV_ICONS.get(it['text'].strip().lower(), 'circle')
+        name = it['attrs'].get('icon') or nav_icon(it['text'])
         out.append('<button type="button" class="navbtn%s" data-line="%d"%s%s>%s<span>%s</span></button>' % (
             ' on' if it['on'] else '', it['line'], go_attrs(it['go']),
             ' data-when="%s"' % esc(it['attrs']['when']) if it['attrs'].get('when') else '',
@@ -349,6 +384,9 @@ def screen_body(s, ctx):
             bottom = nav(c)
         else:
             comps.append(c)
+    for a, b in zip(comps, comps[1:]):          # Save, then Cancel: one loud button, the next one is quiet
+        if a['kind'] == b['kind'] == 'button' and not a.get('when') and not b.get('when'):
+            b['second'] = True
     cut, inside = len(comps), False
     for c in comps:
         if c['kind'] == 'cols' and c['text'] != 'next':

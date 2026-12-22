@@ -6,7 +6,6 @@ render(doc, text, base_dir, style) -> (html, problems).
 Every element that comes from the text carries data-line, so the browser check can name the line.
 """
 import base64
-import difflib
 import json
 import mimetypes
 import re
@@ -16,6 +15,7 @@ from pathlib import Path
 import outline
 
 from . import ASSETS
+from .render import no_icon
 from .words import words_for
 
 RTL = ('ar', 'he', 'fa', 'ur')
@@ -50,15 +50,10 @@ OWN_CELLS = ('table', 'compare', 'text', 'code', 'html')      # a cell may end w
 
 
 def _icons(b):
-    """An unknown icon would be a silent empty circle."""
-    lib = json.loads((ASSETS / 'icons.json').read_text(encoding='utf-8'))
-    names = set(lib['icons']) | set(lib.get('alias', {}))
     for i in b['items'] + b.get('plus', []):
-        name = i['attrs'].get('icon')
-        if name and name not in names:
-            near = difflib.get_close_matches(name, sorted(names), 3, 0.4)
-            near += [n for n in sorted(names) if n not in near and set(n.split('-')) & set(name.split('-'))][:3]
-            yield bad(i['line'], 'there is no icon "%s". Close: %s' % (name, ', '.join(near[:4]) or 'check, clock, users, file'))
+        missing = no_icon(i['attrs'].get('icon'))
+        if missing:
+            yield bad(i['line'], missing)
 
 
 def parse(text):

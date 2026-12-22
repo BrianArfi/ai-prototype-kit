@@ -6,7 +6,9 @@
   --c1:#e4572e;--c2:#2e86ab;--c3:#3ba55d}
 .screen{box-shadow:inset 0 0 0 7px #c3cad1,inset 0 0 0 9px #8e979f}
 .device{border-color:#8e979f}
-.bar h1,.c-heading h2{text-decoration:underline wavy var(--accent) 3px;text-underline-offset:9px}
+.bar h1,.c-heading h2{text-decoration:underline wavy var(--accent) 3px;text-underline-offset:7px}
+.bar h1{line-height:1.25}
+.bar p{margin-top:20px}
 .c-card,.gtile,.stats,.c-banner,.c-receipt,.input,.btn,.chip,.lead,.tag{border-radius:28px 12px 32px 10px/12px 30px 10px 26px}
 .c-card,.gtile,.stats,.c-banner,.c-receipt{border:4px solid #2e86ab}
 .c-card:nth-of-type(3n+2),.gtile:nth-of-type(3n+2),.c-banner{border-color:#e4572e}

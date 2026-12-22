@@ -1,5 +1,6 @@
 # python-ok: public skill, runs on strangers' machines with no build step; plugin directories reject binaries
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -150,3 +151,35 @@ def test_show_mode_set_when_and_adapter(tmp_path):
         tab.size(390, 844, mobile=True)
         tab.eval('window.dispatchEvent(new Event("resize"))')
         assert tab.eval('document.querySelector("#device").classList.contains("full")')
+
+
+NAMES = """---
+type: mockup
+title: Names
+---
+# One
+bar: One
+text: Hello
+button: Save -> two
+button: Leave -> three
+button: Remove | danger -> off
+nav: Pesanan* | Jobs -> two | Zzz -> three
+# Two
+bar: Two
+card: A card | icon=trukc
+button: On -> three
+# Three
+bar: Three
+button: Again -> one
+"""
+
+
+def test_the_second_button_is_quiet_and_tabs_get_icons():
+    doc = screens.parse(NAMES.replace('Remove | danger', 'Remove'))
+    html = render.page(doc, NAMES, '.')[0]
+    looks = re.findall(r'class="btn (\w+)"', html)
+    assert looks[:3] == ['primary', 'secondary', 'secondary'] and looks[3:] == ['primary', 'primary']
+    assert render.nav_icon('Pesanan') == 'package' and render.nav_icon('Jobs') == 'briefcase'
+    assert render.nav_icon('Zzz') == 'dot'
+    said = [p['msg'] for p in check.static(doc, NAMES)]
+    assert any('no icon "trukc"' in m and 'truck' in m for m in said), said
