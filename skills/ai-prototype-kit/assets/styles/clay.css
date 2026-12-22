@@ -1,0 +1,22 @@
+/* clay: puffy pastel shapes with inner light and a soft drop. */
+:root{--bg:#f2e8df;--surface:#fbf5ef;--soft:#e8d9cd;--ink:#43333f;--muted:#66545f;--line:rgba(74,59,71,.16);
+  --accent:#ff8fa3;--accent-ink:#a32a47;--on-accent:#3a1620;--primary:#ff8fa3;--on-primary:#3a1620;--good:#1d6a45;--warn:#7d4c00;
+  --radius:28px;--stroke:0 solid transparent;--shadow:inset 5px 5px 10px rgba(255,255,255,.85),inset -6px -8px 12px rgba(74,59,71,.16),0 16px 20px -8px rgba(74,59,71,.35);
+  --sans:ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold",Nunito,"Segoe UI",system-ui,sans-serif;
+  --head:var(--sans);--body:var(--sans);--label:var(--sans);--head-weight:800;--ease:ease-out;--stage:#e0cfc0;--c1:#ff8fa3;--c2:#7bc8f6;--c3:#ffd27d}
+.bar h1,.c-heading h2{text-shadow:0 3px 0 #fff}
+.c-card,.gtile,.stats,.c-banner,.c-receipt{box-shadow:var(--shadow);border-radius:32px}
+.gtile:nth-of-type(odd),.stats{background:#cfeafb}
+.gtile:nth-of-type(even),.c-banner{background:#ffe8bd}
+.input{border-radius:24px;box-shadow:inset 3px 4px 8px rgba(74,59,71,.2),inset -3px -3px 6px #fff}
+.chip,.btn,.tag,.track,.track i{border-radius:99px}
+.chip,.btn{box-shadow:var(--shadow);background:var(--surface);border:0}
+.btn.primary{background:radial-gradient(circle at 30% 20%,#ffc7d1,#ff8fa3 65%);background-color:#ff8fa3}
+.btn.text{background:transparent;box-shadow:none}
+.lead,.avatar{border:0;border-radius:50%;background:#7bc8f6;color:#20303d;box-shadow:var(--shadow)}
+.tag{background:#fff;border:0;box-shadow:0 3px 6px rgba(74,59,71,.25)}
+.row{border-bottom:3px solid var(--line)}
+.dock,.nav{border-top:0;border-radius:36px 36px 0 0;background:var(--surface);box-shadow:0 -6px 20px rgba(74,59,71,.16)}
+.track{box-shadow:inset 2px 3px 6px rgba(74,59,71,.25)}
+.col-fill{border-radius:99px;box-shadow:var(--shadow)}
+.col-fill b{background:var(--bg)}

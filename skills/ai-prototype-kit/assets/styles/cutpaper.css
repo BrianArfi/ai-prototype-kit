@@ -1,0 +1,22 @@
+/* cutpaper: layers of torn coloured paper with soft drop shadows. */
+:root{--bg:#efe3cf;--surface:#fbf5e8;--soft:#e4d4b6;--ink:#2b2a33;--muted:#575349;--line:rgba(43,42,51,.3);
+  --accent:#f2542d;--accent-ink:#9c2c0e;--on-accent:#1d1208;--primary:#b73a17;--on-primary:#fff;--good:#0c5c34;--warn:#744500;
+  --radius:2px;--stroke:0 solid transparent;--shadow:none;--body:Georgia,"DejaVu Serif","Times New Roman",serif;
+  --head-weight:700;--ease:cubic-bezier(.34,1.56,.64,1);--stage:#d8c6a4;--c2:#0a6f6e;--c3:#c08f00}
+.bar:not(.none){background:#0a6b6a;color:#fff;padding-bottom:28px;clip-path:polygon(0 0,100% 0,100% 90%,92% 96%,83% 91%,71% 98%,58% 92%,46% 99%,33% 93%,21% 98%,10% 92%,0 97%)}
+.bar p{color:#eafffc!important}  /* base "#map header p" would darken it in the map */
+.c-card,.gtile,.stats,.c-banner,.c-receipt{clip-path:polygon(0 2%,18% 0,41% 2%,67% 0,100% 1%,99% 34%,100% 63%,99% 98%,76% 100%,52% 98%,27% 100%,0 98%,1% 61%,0 33%);
+  border-bottom:6px solid #f5bb00}
+.row{border-bottom:3px dashed var(--line)}
+.lead,.avatar{background:#f5bb00;color:#2b2a33;border-radius:42% 58% 52% 48%}
+.input{border-bottom:3px solid var(--ink)}
+.chip{background:var(--surface);transform:rotate(-1.5deg)}
+.btn{border:0;background:#f8cf4a;color:#2b2a33;clip-path:polygon(0 8%,14% 0,37% 7%,62% 1%,85% 8%,100% 0,98% 50%,100% 94%,79% 100%,55% 93%,30% 100%,9% 94%,0 100%,2% 52%)}
+.btn.text{background:transparent;clip-path:none;color:var(--ink)}
+.tag{background:var(--surface);transform:rotate(-3deg);border-width:0;box-shadow:2px 2px 0 rgba(0,0,0,.2)}
+.dock,.nav{background:#e4d4b6;border-top:4px solid #f2542d}
+.panel{border-top:8px solid #0a6b6a}
+.track i{border-radius:0;transform:skewX(-20deg)}
+.msg p{box-shadow:4px 4px 0 rgba(0,0,0,.12)}
+.c-heading h2{font-family:var(--body)}
+.col-fill b{background:var(--bg)}  /* value sits above the column, on the page */

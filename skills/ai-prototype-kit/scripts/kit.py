@@ -198,6 +198,17 @@ def cmd_parts(a):
     return 0
 
 
+def cmd_styles(a):
+    from kitlib import screens
+    if a.json:
+        print(json.dumps(screens.STYLES, separators=(',', ':')))
+        return 0
+    for name, what in screens.STYLES.items():
+        print('%-12s %s' % (name, what))
+    print('Use one: %s build FILE.md --style NAME' % ME)
+    return 0
+
+
 def main(argv=None):
     for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, 'reconfigure'):
@@ -232,6 +243,8 @@ def main(argv=None):
     s.add_argument('file')
     s.add_argument('--out')
     s.add_argument('--force', action='store_true')
+    s = add('styles', cmd_styles, 'the looks a prototype can have')
+    s.add_argument('--json', action='store_true')
     s = add('parts', cmd_parts, 'short reference of the components')
     s.add_argument('type', choices=('mockup', 'page'))
     s.add_argument('name', nargs='?')
