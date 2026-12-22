@@ -1,0 +1,20 @@
+/* liquid: dark, soft blobs of gradient light, morphing pills. */
+:root{--bg:#0b0b1e;--surface:#1b1a36;--soft:#2a2850;--ink:#f4f1ff;--muted:#bbb6dc;--line:rgba(255,255,255,.14);
+  --accent:#ff4fd8;--accent-ink:#ff8ae4;--on-accent:#14041a;--primary:#ff8ae4;--on-primary:#14041a;
+  --good:#5ff0b0;--warn:#ffc866;--bad:#ff9aa6;--radius:28px;--stroke:1px solid rgba(255,255,255,.14);
+  --shadow:0 0 36px rgba(255,79,216,.3);--head-weight:800;--ease:cubic-bezier(.34,1.56,.64,1);--stage:#04040c;
+  --c1:#ff4fd8;--c2:#4f7cff;--c3:#22e3c4}
+.screen{background-image:radial-gradient(42% 26% at 92% 6%,rgba(255,79,216,.55),rgba(255,79,216,.2) 60%,transparent 100%),radial-gradient(55% 32% at 0% 38%,rgba(79,124,255,.45),transparent 100%),radial-gradient(60% 30% at 80% 92%,rgba(34,227,196,.3),transparent 100%)}
+.bar h1,.c-heading h2{background:linear-gradient(90deg,#ff8ae4,#9db4ff 55%,#5ff0d6);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;width:fit-content;max-width:100%}
+.c-card,.gtile,.stats,.c-banner,.c-receipt{border-radius:44px 22px 40px 26px/32px 40px 24px 40px;box-shadow:var(--shadow);background:var(--surface) linear-gradient(135deg,rgba(255,79,216,.16),rgba(79,124,255,.1))}
+.input,.chip,.btn,.tag,.track,.track i{border-radius:99px}
+.lead,.avatar{border:0;border-radius:58% 42% 50% 50%/46% 55% 45% 54%;background:#4f7cff linear-gradient(135deg,#ff8ae4,#9db4ff);color:#0b0b1e}
+.btn.primary{border:0;background:#ff8ae4 linear-gradient(100deg,#ff8ae4,#9db4ff 60%,#5ff0d6);color:#0b0b1e;box-shadow:0 8px 30px rgba(255,79,216,.5)}
+.btn.primary:hover{border-radius:40px 20px}
+.row{border-bottom:1px solid var(--line)}
+.dock,.nav{border-top:0;border-radius:32px 32px 0 0;background:var(--surface)}
+.panel{box-shadow:0 -10px 50px rgba(255,79,216,.35)}
+.col-fill{border-radius:99px 99px 0 0}
+.col-fill b{background:var(--bg)}
+.navbtn.on{color:var(--accent-ink)}
+.msg p{border-radius:24px 24px 24px 6px}
