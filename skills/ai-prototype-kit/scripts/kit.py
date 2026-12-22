@@ -256,6 +256,8 @@ def main(argv=None):
     s.add_argument('--slides', help='png: like 2,5-7')
     s.add_argument('--sheet', action='store_true', help='png: one picture of all slides')
     s.add_argument('--size', help='png: like 1920x1080')
+    from kitlib import site
+    site.register(add, sys.modules[__name__])  # publish, init, add, site, deploy, serve, list, comments
     a = p.parse_args(argv)
     if not a.cmd:
         p.print_help()
