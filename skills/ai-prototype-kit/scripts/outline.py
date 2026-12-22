@@ -301,5 +301,6 @@ def reference(catalog, only=None):
         parts += ['`%s=` %s' % kv for kv in (spec.get('attrs') or {}).items()]
         out.append('### @%s\n%s. %s.' % (name, spec['use'], '. '.join(parts)))
         if spec.get('example'):
-            out.append('```\n%s\n```' % spec['example'])
+            fence = '~~~' if '```' in spec['example'] else '```'
+            out.append('%s\n%s\n%s' % (fence, spec['example'], fence))
     return '\n\n'.join(out) + '\n'
