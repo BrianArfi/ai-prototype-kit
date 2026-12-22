@@ -1,0 +1,4 @@
+/* A small dark style: only tokens, to prove no component assumes a light page. */
+:root{--bg:#111418;--surface:#1a1f26;--soft:#252b34;--ink:#f2f4f7;--muted:#a8b0bb;--line:rgba(242,244,247,.2);
+  --accent:#ffb020;--accent-ink:#ffc24d;--on-accent:#111418;--primary:#f2f4f7;--on-primary:#111418;
+  --good:#5fd08a;--warn:#f0b84a;--bad:#ff8a80;--stage:#05070a;--c1:#ffb020;--c2:#6ab7ff;--c3:#5fd08a;--c4:#d49bff;--c5:#ff8a80}

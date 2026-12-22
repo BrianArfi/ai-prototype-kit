@@ -1,11 +1,13 @@
 # python-ok: public skill, runs on strangers' machines with no build step; plugin directories reject binaries
 """The controls, the map and the receipt: one test of each one's own behaviour."""
 import json
+import shutil
 from contextlib import contextmanager
+from pathlib import Path
 
 import pytest
 
-from test_mockup import browser_or_skip, check, chrome, render, screens, widgets
+from test_mockup import browser_or_skip, catalog, check, chrome, render, screens, widgets
 
 TEXT = '''# Start
 slider: Budget | 40 | min=10 | max=200 | step=5 | unit=$
@@ -162,3 +164,20 @@ def test_field_errors_name_the_line(line):
     with pytest.raises(screens.ScreenError) as e:
         screens.parse('# A\n' + line + '\n')
     assert json.dumps(e.value.args[0] if e.value.args else str(e.value)).count('line ') >= 1
+
+
+@pytest.mark.parametrize('device', ['phone', 'desktop'])
+def test_every_component_on_a_dark_style(tmp_path, device):
+    browser_or_skip()
+    shutil.copy(Path(__file__).with_name('dark.css'), tmp_path / 'dark.css')
+    parts = '\n'.join(c['example'] for c in catalog()['components'].values())
+    text = '---\nstyle: dark.css\ndevice: %s\naccent: "#2457c5"\n---\n# Start\n%s\n' % (device, parts)
+    page = draw(text, tmp_path)
+    assert 'class="style-dark"' in page
+    (tmp_path / 'd.html').write_text(page, encoding='utf-8')
+    assert check.browser(tmp_path / 'd.html', tmp_path / 'd.png') == []
+
+
+def test_accent_text_is_readable_on_both(tmp_path):
+    assert render._readable('#2457c5', '#111418')[0] > '#2457c5'
+    assert render._readable('#ffee00', '#fafaf7')[0] < '#ffee00'

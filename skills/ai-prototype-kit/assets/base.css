@@ -310,7 +310,7 @@ input::placeholder,textarea::placeholder{color:var(--muted)}
 #map{position:fixed;inset:0;overflow:auto;background:var(--stage);z-index:20;padding:40px}
 #map header{margin-bottom:56px}
 #map h2{font:var(--head-weight) 28px/1.1 var(--head);letter-spacing:var(--head-track)}
-#map header p{color:#444;font:13px var(--label);margin-top:4px}
+#map header p{color:var(--ink);font:13px var(--label);margin-top:4px}
 #map .grid{position:relative;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,max-content));gap:88px 40px;align-items:start}
 .tile{cursor:pointer}
 .tile figcaption{display:flex;gap:8px;align-items:center;margin-bottom:12px;font:700 15px var(--sans)}
@@ -354,7 +354,7 @@ body.sheet{overflow:visible}
 .week,.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
 .week span{text-align:center;color:var(--muted);font:12px/24px var(--label)}
 .days{row-gap:2px}
-.days button{height:44px;position:relative;border:0;background:transparent;color:var(--ink);font:15px var(--body);cursor:pointer;border-radius:var(--radius)}
+.days button{height:44px;position:relative;padding:0;text-align:center;border:0;background:transparent;color:var(--ink);font:15px var(--body);cursor:pointer;border-radius:var(--radius)}
 .days button.in{background:var(--soft);border-radius:0}
 .days button.sel{background:var(--primary);color:var(--on-primary);font-weight:700}
 .days button.mark::after{content:"";position:absolute;left:calc(50% - 3px);bottom:5px;width:6px;height:6px;border-radius:50%;background:var(--accent)}

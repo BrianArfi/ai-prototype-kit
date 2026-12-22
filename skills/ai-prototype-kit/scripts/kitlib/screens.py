@@ -251,7 +251,7 @@ def parse(text):
     device = meta.get('device', 'phone')
     if device not in DEVICES:
         bad('header: device is one of ' + ', '.join(DEVICES), 1)
-    if meta.get('style', 'typographic') not in STYLES:
+    if meta.get('style', 'typographic') not in STYLES and not str(meta['style']).endswith('.css'):
         bad('header: style "%s" is not built yet. Use: %s' % (meta['style'], ', '.join(STYLES)), 1)
     if meta.get('accent') and not re.match(r'^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$', meta['accent']):
         bad('header: accent is a hex colour such as #2457c5', 1)

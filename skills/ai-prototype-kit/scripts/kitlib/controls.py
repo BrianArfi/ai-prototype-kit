@@ -229,9 +229,9 @@ def c_map(c, ctx):
     ry = rnd.randint(70, 190)
     river = 'M-20 %dC90 %d 150 %d 210 %d S330 %d 390 %d' % (
         ry, ry - 70, ry + 20, ry + 30, ry - 10, ry + rnd.randint(-60, 20))
-    pi, pj = rnd.randint(1, 5), rnd.randint(0, 3)
+    pi, pj = rnd.randint(1, 5), rnd.randint(0, 2)
     px, py = xs[pi] + 5, ys[pj] + 5
-    pw, ph = xs[pi + 2] - xs[pi] - 10, ys[pj + 1] - ys[pj] - 10
+    pw, ph = xs[pi + 2] - xs[pi] - 10, ys[pj + 2] - ys[pj] - 10
     trees = ''.join('<circle class="tree" cx="%d" cy="%d" r="%d"/>' % (
         px + rnd.randint(8, pw - 8), py + rnd.randint(8, ph - 8), rnd.randint(3, 5)) for _ in range(9))
     main_y, main_x = ys[rnd.randint(1, 4)], xs[rnd.randint(2, 6)]

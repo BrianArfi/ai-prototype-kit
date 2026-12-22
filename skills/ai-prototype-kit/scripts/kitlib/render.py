@@ -363,8 +363,9 @@ def screen_body(s, ctx):
     return top, widgets.cols(comps[:cut], draw), widgets.cols(comps[cut:], draw), bottom
 
 
-def _darker(hex_colour, against='#fafaf7', need=4.6):
-    """The accent, darkened until small text in it can be read on the background."""
+def _readable(hex_colour, against='#fafaf7', need=4.6):
+    """(the accent made darker, or lighter on a dark background, until small text in it can be read;
+    the text colour to put on the accent)."""
     def rgb(h):
         h = h.lstrip('#')
         h = ''.join(x * 2 for x in h) if len(h) == 3 else h
@@ -376,8 +377,9 @@ def _darker(hex_colour, against='#fafaf7', need=4.6):
         return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]
 
     col, back = rgb(hex_colour), lum(rgb(against))
-    while (back + 0.05) / (lum(col) + 0.05) < need:
-        col = [int(x * 0.93) for x in col]
+    lighten = back < 0.18
+    while (max(back, lum(col)) + 0.05) / (min(back, lum(col)) + 0.05) < need and col != [255 if lighten else 0] * 3:
+        col = [x + max(1, int((255 - x) * 0.08)) if lighten and x < 255 else x if lighten else int(x * 0.93) for x in col]
     on = '#111111' if (lum(rgb(hex_colour)) + 0.05) / 0.05 > 1.05 / (lum(rgb(hex_colour)) + 0.05) else '#ffffff'
     return '#%02x%02x%02x' % tuple(col), on
 
@@ -389,9 +391,17 @@ def page(doc, source, base, style=None):
     device = meta.get('device', 'phone')
     style = style or meta.get('style', 'typographic')
     title = meta.get('title') or doc['screens'][0]['name']
-    css = (ASSETS / 'base.css').read_text(encoding='utf-8') + (ASSETS / 'styles' / (style + '.css')).read_text(encoding='utf-8')
+    sheet = ASSETS / 'styles' / (style + '.css')
+    if style.endswith('.css'):                  # a style file of your own, next to the text
+        sheet = Path(base) / style
+        style = re.sub(r'[^A-Za-z0-9_-]+', '-', sheet.stem)
+        if not sheet.is_file():
+            ctx['problems'].append('line 1: style file "%s" is not there. Fix the path or use typographic' % sheet.name)
+            sheet = ASSETS / 'styles' / 'typographic.css'
+    css = (ASSETS / 'base.css').read_text(encoding='utf-8') + sheet.read_text(encoding='utf-8')
     if meta.get('accent'):
-        ink, on = _darker(meta['accent'])
+        back = re.findall(r'--bg\s*:\s*(#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{3}))\b', css)
+        ink, on = _readable(meta['accent'], back[-1])
         css += ':root{--accent:%s;--accent-ink:%s;--on-accent:%s}' % (meta['accent'], ink, on)
     screens = []
     for s in doc['screens']:

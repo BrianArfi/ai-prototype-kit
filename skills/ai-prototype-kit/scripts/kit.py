@@ -88,7 +88,7 @@ def cmd_new(a):
 def cmd_build(a):
     from kitlib import check, render, screens
     text, doc = parsed(a.file)
-    if a.style and a.style not in screens.STYLES:
+    if a.style and a.style not in screens.STYLES and not a.style.endswith('.css'):
         raise Stop('style "%s" is not built yet. Use: %s' % (a.style, ', '.join(screens.STYLES)))
     src = Path(a.file)
     out = Path(a.out) if a.out else src.with_suffix('.html')
