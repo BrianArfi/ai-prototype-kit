@@ -71,6 +71,13 @@
   "html": {"use": "raw markup for the one thing no component covers", "fields": "a ```html block", "block": true,
           "example": "```html\n<p>Anything</p>\n```"},
   "script": {"use": "raw JavaScript, run once", "fields": "a ```script block", "block": true,
-          "example": "```script\nconsole.log('ready')\n```"}
+          "example": "```script\nconsole.log('ready')\n```"},
+    "slider": {"use": "pick a number by dragging", "fields": "label | start value. min= max= step= unit=$ or unit=km", "attrs": ["min", "max", "step", "unit"], "example": "slider: Budget | 40 | min=10 | max=200 | step=5 | unit=$"},
+    "stepper": {"use": "a small count with minus and plus", "fields": "label | start value. min= max= step=", "attrs": ["min", "max", "step"], "example": "stepper: Loaves | 2 | min=1 | max=12"},
+    "rating": {"use": "stars", "fields": "question | start value. max=3 to 7. -> target after a tap", "attrs": ["max"], "example": "rating: How was your visit? | 4"},
+    "code": {"use": "one-time code, one box per digit", "fields": "label | 4 to 6 digits -> target when all are filled", "example": "code: Enter the code we sent | 4 -> toast:Code accepted"},
+    "calendar": {"use": "a month to pick a day or a range", "fields": "year-month | range. pick=14 or 14-18, mark=5,9 off=sat,sun,24 start=sun -> target after a pick. Names follow lang: in the header", "flags": ["range"], "attrs": ["pick", "mark", "off", "start"], "example": "calendar: 2027-01 | pick=14 | mark=5,9 | off=sat,sun"},
+    "map": {"use": "a drawn street map with pins and one route, no network", "fields": "title | distance text. noroute. seed= gives another drawing. rows: - place -> target; the route runs from the first row to the last", "flags": ["noroute"], "rows": true, "attrs": ["seed"], "row_attrs": ["tone", "when"], "example": "map: Rider on the way | 1.8 km, 9 min\n- Bakery\n- Your door"},
+    "receipt": {"use": "lines with amounts, subtotal and total", "fields": "title. total= subtotal= note=. rows: - what | amount | extra (a fee or discount, under the subtotal). Missing sums are added up", "rows": true, "attrs": ["total", "subtotal", "note"], "row_flags": ["extra"], "row_attrs": ["when"], "example": "receipt: Order 214 | total=$19.00 | note=Paid by card\n- 2x Sourdough | $14.00\n- Rye loaf | $6.50\n- Member discount | -$1.50 | extra"}
  }
 }

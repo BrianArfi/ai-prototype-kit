@@ -2,7 +2,7 @@
 """What is wrong with a mockup: first from the text, then in a real browser."""
 import re
 
-from . import render
+from . import render, widgets
 
 # Words of the starter text. A line that still has one of them is not finished.
 STARTER_WORDS = ('Your app', 'First thing', 'Second thing', 'Do the main thing', 'Lorem ipsum', 'TODO')
@@ -78,6 +78,12 @@ def static(doc, source):
     for s in doc['screens'] + doc['overlays']:
         if s['id'] not in seen:
             add(s['line'], '"%s" cannot be reached from the first screen. Point a "-> %s" at it' % (s['name'], s['id']))
+
+    for s in doc['screens'] + doc['overlays']:
+        for c in s['comps']:
+            if c['kind'] == 'receipt':
+                for msg in widgets.receipt_warnings(c):
+                    add(c['line'], msg)
 
     for n, line in enumerate(source.split('\n'), 1):
         for word in STARTER_WORDS:

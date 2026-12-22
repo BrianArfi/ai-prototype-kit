@@ -385,7 +385,7 @@ def _darker(hex_colour, against='#fafaf7', need=4.6):
 def page(doc, source, base, style=None):
     """-> (html text, problems found while drawing)."""
     meta = doc['meta']
-    ctx = {'base': Path(base), 'problems': [], 'scripts': []}
+    ctx = {'base': Path(base), 'problems': [], 'scripts': [], 'lang': str(meta.get('lang', 'en'))}
     device = meta.get('device', 'phone')
     style = style or meta.get('style', 'typographic')
     title = meta.get('title') or doc['screens'][0]['name']

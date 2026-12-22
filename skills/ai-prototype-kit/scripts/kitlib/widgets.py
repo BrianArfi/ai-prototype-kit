@@ -266,3 +266,9 @@ def cols(comps, draw):
             out.append(draw(c))
     close()
     return ''.join(out)
+
+
+# the controls, the map and the receipt live in their own file and are looked up here
+from .controls import (c_calendar, c_code, c_map, c_rating, c_receipt, c_slider, c_stepper,  # noqa: E402,F401
+                       receipt_warnings, rule_calendar, rule_code, rule_map,
+                       rule_rating, rule_receipt, rule_slider, rule_stepper)

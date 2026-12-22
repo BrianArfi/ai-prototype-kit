@@ -128,10 +128,117 @@
     }, 250));
   }
 
+  /* ---------- controls a person sets. The value lives in the page, so it stays across screens. */
+  var round = function (v) { return Math.round(v * 10000) / 10000; };
+
+  /* A target that runs when the control is complete. */
+  function done(box) {
+    var go = $('.next-go', box);
+    if (go) follow(go);
+  }
+
+  function step(box, dir) {
+    var out = $('output', box), min = +box.getAttribute('data-min'), max = +box.getAttribute('data-max');
+    var v = Math.max(min, Math.min(max, round(+out.textContent + dir * +box.getAttribute('data-inc'))));
+    out.textContent = v;
+    $$('[data-step]', box).forEach(function (b) { b.disabled = v === (+b.getAttribute('data-step') < 0 ? min : max); });
+  }
+
+  function rate(box, n) {
+    $$('[data-star]', box).forEach(function (b) {
+      var i = +b.getAttribute('data-star');
+      b.classList.toggle('on', i <= n);
+      b.setAttribute('aria-checked', i === n);
+      b.tabIndex = i === n ? 0 : -1;
+    });
+  }
+
+  function pickDay(btn) {
+    var box = btn.closest('.c-calendar'), days = $$('[data-day]', box), n = +btn.getAttribute('data-day');
+    var range = box.hasAttribute('data-range'), lo = n, hi = n, open = false;
+    if (range && box.hasAttribute('data-from') && n > +box.getAttribute('data-from')) lo = +box.getAttribute('data-from');
+    else open = range;
+    /* a range never runs over a closed day */
+    if (days.some(function (b) { var d = +b.getAttribute('data-day'); return b.disabled && d > lo && d < hi; })) {
+      lo = n; open = true;
+    }
+    if (open) box.setAttribute('data-from', n); else box.removeAttribute('data-from');
+    days.forEach(function (b) {
+      var d = +b.getAttribute('data-day');
+      b.classList.toggle('sel', d === lo || d === hi);
+      b.classList.toggle('in', d > lo && d < hi);
+      b.setAttribute('aria-pressed', d >= lo && d <= hi);
+      b.tabIndex = d === n ? 0 : -1;
+    });
+    $('output', box).textContent = (lo === hi ? lo : lo + ' \u2192 ' + hi) + ' ' + box.getAttribute('data-month');
+    if (!open) done(box);
+  }
+
+  /* Put the digits of text into the boxes, starting at one of them. */
+  function typeCode(input, text) {
+    var box = input.closest('.c-code'), all = $$('input', box), at = all.indexOf(input);
+    var digits = text.replace(/\D/g, '').split('');
+    if (digits.length >= all.length) at = 0;
+    if (!digits.length) input.value = '';
+    digits.slice(0, all.length - at).forEach(function (d, i) { all[at + i].value = d; });
+    var full = all.every(function (x) { return x.value; }), was = box.classList.contains('full');
+    box.classList.toggle('full', full);
+    if (digits.length) all[Math.min(all.length - 1, at + digits.length)].focus({ preventScroll: true });
+    if (full && !was) done(box);
+  }
+
+  /* Keys inside a control stay in the control. True when the key is used up. */
+  function controlKey(e, t) {
+    var box = t.closest && t.closest('.c-slider, .c-stepper, .c-rating, .c-code, .c-calendar');
+    if (!box) return false;
+    if ((e.key === ' ' || e.key === 'Enter') && t.matches(':focus-visible')) return true;
+    var arrow = /^Arrow/.test(e.key), up = e.key === 'ArrowUp', down = e.key === 'ArrowDown';
+    var side = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0;
+    if (t.matches('input')) {
+      if (box.classList.contains('c-code')) {
+        var all = $$('input', box), at = all.indexOf(t);
+        if (e.key === 'Backspace' && !t.value && at) {
+          e.preventDefault();
+          all[at - 1].value = ''; all[at - 1].focus(); box.classList.remove('full');
+        } else if (side) {
+          e.preventDefault();
+          if (all[at + side]) all[at + side].focus();
+        }
+      }
+      return true;                       /* the browser moves a slider by itself */
+    }
+    if (!arrow) return false;
+    e.preventDefault();
+    var one = side || (up ? 1 : -1);     /* up counts up */
+    if (box.classList.contains('c-stepper')) step(box, one);
+    else if (box.classList.contains('c-rating')) {
+      var stars = $$('[data-star]', box), now = $$('[data-star].on', box).length;
+      var n = Math.max(1, Math.min(stars.length, now + one));
+      rate(box, n); stars[n - 1].focus();
+    } else if (t.hasAttribute('data-day')) {
+      var days = $$('[data-day]', box), move = side || (up ? -7 : down ? 7 : 0), i = days.indexOf(t) + move;
+      while (days[i] && days[i].disabled) i += move;
+      if (days[i]) { t.tabIndex = -1; days[i].tabIndex = 0; days[i].focus(); }
+    }
+    return true;
+  }
+
+  app.addEventListener('paste', function (e) {
+    if (!e.target.closest('.c-code')) return;
+    e.preventDefault();
+    typeCode(e.target, e.clipboardData.getData('text'));
+  });
+
   app.addEventListener('click', function (e) {
     var el = e.target.closest('button, [data-go], input, select, textarea, label, a');
     if (!el || !app.contains(el)) return dead();
     if (el.hasAttribute('data-mic')) return voice(el);
+    if (el.hasAttribute('data-step')) return step(el.closest('.c-stepper'), +el.getAttribute('data-step'));
+    if (el.hasAttribute('data-day')) return pickDay(el);
+    if (el.hasAttribute('data-star')) {
+      rate(el.closest('.c-rating'), +el.getAttribute('data-star'));
+      return done(el.closest('.c-rating'));
+    }
     if (el.hasAttribute('data-switch') || el.hasAttribute('data-check')) {
       el.setAttribute('aria-checked', el.getAttribute('aria-checked') !== 'true');
     } else if (el.hasAttribute('data-radio')) {
@@ -148,7 +255,16 @@
   });
 
   app.addEventListener('input', function (e) {
-    if (!e.target.classList.contains('filter')) return;
+    var t = e.target;
+    /* a box that already had a digit keeps the new one; a longer text is an autofill */
+    if (t.closest('.c-code')) return typeCode(t, t.value.length === 2 ? t.value.slice(e.data === t.value[0] ? 0 : 1).slice(0, 1) : t.value);
+    if (t.type === 'range') {
+      var box = t.closest('.c-slider'), unit = box.getAttribute('data-unit');
+      t.setAttribute('value', t.value);
+      $('output', box).textContent = /^([$€£¥]|Rp)$/.test(unit) ? unit + t.value : t.value + (unit ? ' ' + unit : '');
+      return;
+    }
+    if (!t.classList.contains('filter')) return;
     var q = e.target.value.toLowerCase();
     $$('.rows .row, .c-table tbody tr', e.target.closest('.screen, .overlay')).forEach(function (r) {
       r.classList.toggle('filtered', r.textContent.toLowerCase().indexOf(q) < 0);
@@ -166,8 +282,10 @@
   function play() {
     var r = activeRoot();
     var seen = function (sel) { return $$(sel, r).filter(function (el) { return el.offsetParent !== null; })[0]; };
+    var code = seen('.c-code:not(.full)');
+    if (code) return typeCode($('input', code), '123456'.slice(0, $$('input', code).length));
     var el = seen('[data-check][aria-checked="false"]') || seen('[data-mic]') || seen('.btn.primary[data-go]') ||
-      seen('.row[data-go]:not(.done), tr[data-go], .gtile[data-go], .event[data-go], .c-empty [data-go]');
+      seen('.row[data-go]:not(.done), tr[data-go], .gtile[data-go], .event[data-go], .c-empty [data-go], .pin-label[data-go]');
     if (el) el.click();
     else if (ids.indexOf(cur) < ids.length - 1) show(ids[ids.indexOf(cur) + 1]);
   }
@@ -221,7 +339,7 @@
         var go = el.getAttribute('data-go'), to = el.getAttribute('data-to');
         if (go === 'next') to = ids[ids.indexOf(from) + 1];
         if (!/^(screen|sheet|dialog|next)$/.test(go) || !to || to === from || done[from + '>' + to] || el.closest('.nav')) return;
-        var goal = $('.tile[data-tile="' + to + '"] .frame', grid), a = el.getBoundingClientRect();
+        var goal = $('.tile[data-tile="' + to + '"] .frame', grid), a = (el.hidden ? el.parentNode : el).getBoundingClientRect();
         if (!goal || !a.width) return;
         done[from + '>' + to] = 1;
         var b = goal.getBoundingClientRect(), x1 = a.left + a.width / 2 - box.left, y1 = a.top + a.height / 2 - box.top;
@@ -288,6 +406,7 @@
       else if (over) back();
       return;
     }
+    if (controlKey(e, t)) return;
     if (typing) return;
     if (e.key === 'Enter' && t.matches && t.matches('tr[data-go]')) { t.click(); return; }
     var name = KEYS[e.key.length === 1 ? e.key.toLowerCase() : e.key];
