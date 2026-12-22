@@ -10,7 +10,7 @@ text: Harbour Street · Open until 18:00 · 4 min walk
 list:
 - Oat latte | Double shot, steamed oat milk | icon=coffee meta=$4.50 -> customise
 - Flat white | Ristretto, whole milk | icon=coffee meta=$4.20 -> customise
-- Cold brew | Steeped 18 hours | icon=cup-soda meta=$3.90 -> customise
+- Cold brew | Steeped 18 hours | icon=droplet meta=$3.90 -> customise
 > Three drinks, one tap to order. No sign-in in the way.
 
 # Customise

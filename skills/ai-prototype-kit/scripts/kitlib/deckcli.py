@@ -74,7 +74,7 @@ def new(a):
     code = run(args)
     if code == 0:
         text = out.read_text(encoding='utf-8')
-        out.write_text(text.replace('---\n', '---\ntype: deck\n', 1), encoding='utf-8', newline='\n')
+        out.write_bytes(text.replace('---\n', '---\ntype: deck\n', 1).encode('utf-8'))
     return code
 
 

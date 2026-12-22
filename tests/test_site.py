@@ -186,13 +186,20 @@ def test_home_folder_in_the_embedded_text_is_refused(box):
     assert not (work / '.kit-build').exists() and not log.exists()
 
 
-def test_old_kit_json_still_builds(box):
+def test_kit_json_builds_its_text_files(box):
     work, _, log = box
-    for name in ('kit.json', 'coffee-order.html'):
+    for name in ('kit.json', 'coffee-order.md'):
         shutil.copy(ROOT / 'examples' / name, work / name)
     r = kit(box, 'site')
     assert r.returncode == 0, r.stdout + r.stderr
+    first = (work / 'coffee-order.html').stat().st_mtime_ns
+    assert kit(box, 'site').returncode == 0 and (work / 'coffee-order.html').stat().st_mtime_ns == first
+    text = work / 'coffee-order.md'
+    text.write_text(text.read_text(encoding='utf-8').replace('Cold brew', 'Iced brew'), encoding='utf-8')
+    os.utime(text, ns=(first + 10 ** 9, first + 10 ** 9))
+    assert kit(box, 'site').returncode == 0
     page = (work / '.kit-build' / '_site' / 'coffee-order.html').read_text(encoding='utf-8')
+    assert 'Iced brew' in page
     assert 'data-slug="coffee-order"' in page
     assert 'Coffee order' in (work / '.kit-build' / '_site' / 'index.html').read_text(encoding='utf-8')
     dry = kit(box, 'deploy', '--dry-run')
@@ -225,6 +232,21 @@ def test_publish_again_keeps_the_link_and_says_what_else_is_public(box):
     again = kit(box, 'publish', 'coffee.md')
     assert 'demo.pages.dev/the-order <- coffee.md' in again.stdout
     assert kit(box, 'publish', 'coffee.md', '--project', 'other').returncode == 2
+
+
+def test_a_text_file_that_is_wrong_stops_the_site(box):
+    work = box[0]
+    (work / 'coffee.md').write_text(TEXT.replace('-> done', '-> nowhere'), encoding='utf-8')
+    kit(box, 'init', '--project', 'demo')
+    kit(box, 'add', 'Coffee', 'coffee.md')
+    r = kit(box, 'site')
+    assert r.returncode == 2 and 'nowhere' in r.stdout + r.stderr and 'fix the text file' in r.stderr
+    assert not (work / '.kit-build' / '_site').exists()
+    (work / 'coffee.md').write_text(TEXT, encoding='utf-8')
+    dry = kit(box, 'publish', 'coffee.md', '--dry-run')
+    assert dry.returncode == 0, dry.stderr
+    pages = json.loads((work / 'kit.json').read_text(encoding='utf-8'))['pages']
+    assert len(pages) == 1 and pages[0]['source'] == 'coffee.md'      # the entry that names the text is this page
 
 
 def test_a_hand_made_html_is_not_overwritten(box):

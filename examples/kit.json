@@ -5,7 +5,7 @@
   "pages": [
     {
       "name": "Coffee order",
-      "source": "coffee-order.html",
+      "source": "coffee-order.md",
       "description": "Order-ahead flow for a coffee shop: menu, customise, checkout, pick-up status."
     }
   ]

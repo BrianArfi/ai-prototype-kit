@@ -75,6 +75,7 @@ def cmd_open(argv, kit):
 
 def published(start, slug, named):
     """(address, slug) when a deployed kit.json near `start` holds the page that was named."""
+    from .site import slugify
     start = Path(start).resolve()
     for folder in (start, *start.parents):
         if (folder / 'kit.json').is_file():
@@ -97,10 +98,6 @@ def published(start, slug, named):
     except (OSError, ValueError, KeyError, TypeError, AttributeError):
         return None
     return None
-
-
-def slugify(name):
-    return re.sub(r'[^a-z0-9]+', '-', name.lower()).strip('-')[:80] or 'page'
 
 
 def remote(argv):

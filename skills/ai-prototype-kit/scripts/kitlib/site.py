@@ -7,7 +7,7 @@ kit.json, paths relative to it:
      "title": "Prototypes",           heading of the index page
      "comments": true,                pinned comments on every page (default true)
      "index": true,                   an index page at / (default true)
-     "pages": [{"name": "Coffee order", "source": "coffee.html",
+     "pages": [{"name": "Coffee order", "source": "coffee.md",      text file or HTML
                 "description": "optional", "slug": "optional", "comments": true}]}
 
 Credentials come from the environment only: CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID.
@@ -199,6 +199,25 @@ def read_page(path):
 
 
 # ---------------------------------------------------------------- the site
+KIT = None                       # the kit.py module, set by register()
+
+
+def built(src):
+    """The HTML file of a page. A text file is built first when its HTML is missing or older."""
+    src = Path(src)
+    if src.suffix.lower() in ('.html', '.htm'):
+        return src
+    out = src.with_suffix('.html')
+    if out.exists():
+        if embedded(read_page(out)) is None:
+            raise Stop('%s was not built by kit.py, so it will not be overwritten. Name that file in kit.json instead.' % out)
+        if out.stat().st_mtime >= src.stat().st_mtime:
+            return out
+    if KIT.main(['build', str(src), '--no-check']):
+        raise Stop('%s has problems (above): fix the text file first' % src.name)
+    return out
+
+
 def with_comments(page_html, slug):
     """Add the comment script before the last </body>, unless the page has that script tag already."""
     tool = load('kit_comment_page', COMMENTS / 'scripts' / 'page.py')
@@ -258,7 +277,7 @@ def assemble(cfg_path, public=False, quiet=False):
         if not os.path.isfile(src):
             print('SKIP (missing, not in the site): %s' % p['source'])
             continue
-        page = read_page(src)
+        page = read_page(built(src))
         if public:
             refuse_home(page, p['source'])
         on = cfg.get('comments', True) and p.get('comments', True)
@@ -596,13 +615,13 @@ def _plan(a):
                'index': True, 'pages': []}
     base = os.path.dirname(cfg_path)
     mine = os.path.normcase(str(out))
-    old = next((p for p in cfg.get('pages', [])
-                if os.path.normcase(os.path.abspath(os.path.join(base, p['source']))) == mine), None)
+    old = next((p for p in cfg.get('pages', [])                       # kit.json may name the text or its HTML
+                if os.path.normcase(str(Path(base, p['source']).resolve().with_suffix(out.suffix))) == mine), None)
     name = a.name or (old['name'] if old else path.stem.replace('-', ' ').replace('_', ' ').strip().capitalize())
     slug = old['slug'] if old else slugify(name)
     if slug in RESERVED:
         raise Stop('a page cannot be called "%s". Add --name "Another name".' % slug)
-    entry = {'name': name, 'source': relative(str(out), cfg_path)}
+    entry = {'name': name, 'source': old['source'] if old else relative(str(out), cfg_path)}
     if old and old['slug'] != slugify(name):
         entry['slug'] = slug
     carries = not is_html or embedded(text) is not None
@@ -688,6 +707,8 @@ def cmd_publish(a, kit):
 
 def register(add, kit):
     """The publishing commands of kit.py. `add(name, fn, help)` makes one subcommand."""
+    global KIT
+    KIT = kit
     def command(name, fn, help_):
         s = add(name, lambda a: fn(a, kit), help_)
         s.add_argument('--config', help='path to kit.json (default: search upward)')

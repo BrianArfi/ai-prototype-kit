@@ -139,7 +139,7 @@ def test_print_gives_a_pdf_with_blocks_kept_whole(tab, tmp_path):
 
 def test_unpack_and_same_output(tmp_path):
     src = tmp_path / 'a.md'
-    src.write_text(EVERY, encoding='utf-8', newline='\n')
+    src.write_bytes(EVERY.encode('utf-8'))
     kit = str(SKILL / 'scripts' / 'kit.py')
     for args in (['build', str(src), '--no-check'], ['unpack', str(tmp_path / 'a.html'), '--out', str(tmp_path / 'b.md')]):
         subprocess.run([sys.executable, kit] + args, check=True, capture_output=True, timeout=30)

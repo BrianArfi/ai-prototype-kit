@@ -72,7 +72,7 @@ def run(out, show):
     if out and path.exists() and MARK not in path.read_text(encoding='utf-8', errors='replace'):
         raise Stop('%s is there and is not a styles page. Pick another name: %s styles --out NAME.html' % (path, ME))
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(draw(), encoding='utf-8', newline='\n')
+    path.write_bytes(draw().encode('utf-8'))
     print('wrote %s' % path.resolve())
     if show and not out and not webbrowser.open(path.resolve().as_uri()):
         print('no browser answered. Open the file above yourself')
