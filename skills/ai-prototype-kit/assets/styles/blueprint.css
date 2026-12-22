@@ -1,0 +1,20 @@
+/* blueprint: white linework on navy, grid, corner squares, dimension line, mono caps. */
+:root{--bg:#0b3a66;--surface:#0b3a66;--soft:#14497a;--ink:#e8f1fa;--muted:#b4d0ea;--line:rgba(232,241,250,.35);
+  --accent:#ffd166;--accent-ink:#ffd166;--on-accent:#0b2a4a;--primary:#e8f1fa;--on-primary:#0b3a66;
+  --good:#9ff0b8;--warn:#ffd166;--bad:#ffc0b8;--radius:0px;--stroke:2px solid #e8f1fa;--sans:var(--mono);
+  --head:var(--mono);--body:var(--mono);--label:var(--mono);--head-track:.04em;--ease:linear;--stage:#06233f;
+  --c1:#ffd166;--c2:#7fb7e6;--c3:#e8f1fa;--c4:#9ff0b8;--c5:#ffc0b8}
+.screen{background-image:linear-gradient(rgba(232,241,250,.14) 1px,transparent 1px),linear-gradient(90deg,rgba(232,241,250,.14) 1px,transparent 1px),linear-gradient(rgba(232,241,250,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(232,241,250,.06) 1px,transparent 1px);
+  background-size:100px 100px,100px 100px,20px 20px,20px 20px}
+.bar h1,.c-heading h2,.label,.btn,.tag,.row .main b,.navbtn,.chip,.tabbtn,.panel h3{text-transform:uppercase}
+.bar h1{font-size:24px}
+.bar-title>div::after{content:"|<--------------------->|";display:block;overflow:hidden;white-space:nowrap;font:11px/1.6 var(--mono);color:var(--accent)}
+/* outline, inner frame and four corner squares */
+.c-card,.gtile,.stats,.c-banner,.c-receipt{outline:1px solid rgba(232,241,250,.5);outline-offset:-7px;
+  background-image:linear-gradient(var(--accent),var(--accent)),linear-gradient(var(--accent),var(--accent)),linear-gradient(var(--accent),var(--accent)),linear-gradient(var(--accent),var(--accent));
+  background-size:7px 7px;background-position:0 0,100% 0,0 100%,100% 100%;background-repeat:no-repeat}
+.btn{border-color:var(--ink)}
+.btn.primary{background:var(--bg);color:var(--accent);border:2px solid var(--accent);outline:1px solid var(--accent);outline-offset:-6px}
+.btn.text{border-color:transparent}
+.row{border-bottom:1px dashed var(--line)}
+.col-fill b{background:var(--bg)}

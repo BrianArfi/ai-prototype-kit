@@ -1,0 +1,20 @@
+/* isometric: everything is a block on a 30 degree grid. */
+:root{--bg:#eaf0f6;--surface:#fff;--soft:#d8e2ee;--ink:#1e2a3a;--muted:#4a5a70;--line:rgba(30,42,58,.3);
+  --accent:#ff7a59;--accent-ink:#a63a1c;--on-accent:#1e2a3a;--primary:#2c58b8;--on-primary:#fff;--good:#14623f;--warn:#7d4a00;
+  --radius:4px;--stroke:2px solid var(--ink);--label:var(--mono);--head-weight:800;--ease:cubic-bezier(.16,1,.3,1);--stage:#c9d5e4;
+  --c1:#ff7a59;--c2:#4c7be0;--c3:#3fb68b}
+.screen{background-image:repeating-linear-gradient(30deg,rgba(76,123,224,.16) 0 1px,transparent 1px 28px),repeating-linear-gradient(-30deg,rgba(76,123,224,.16) 0 1px,transparent 1px 28px)}
+/* extruded side faces */
+.c-card,.gtile,.stats,.c-banner,.c-receipt{box-shadow:1px 1px 0 #3f66bd,2px 2px 0 #3f66bd,3px 3px 0 #3f66bd,4px 4px 0 #3f66bd,5px 5px 0 #3f66bd,6px 6px 0 #3f66bd,7px 7px 0 #3f66bd,8px 8px 0 #3f66bd}
+.c-card:nth-of-type(even),.gtile:nth-of-type(even){box-shadow:1px 1px 0 #c2543a,2px 2px 0 #c2543a,3px 3px 0 #c2543a,4px 4px 0 #c2543a,5px 5px 0 #c2543a,6px 6px 0 #c2543a,7px 7px 0 #c2543a,8px 8px 0 #c2543a}
+.btn,.chip{box-shadow:1px 1px 0 var(--ink),2px 2px 0 var(--ink),3px 3px 0 var(--ink),4px 4px 0 var(--ink),5px 5px 0 var(--ink)}
+.btn{border:2px solid var(--ink);background:var(--surface)}
+.btn.primary{background:var(--primary);border-color:var(--ink)}
+.btn.text{border-color:transparent;background:transparent;box-shadow:none}
+.lead,.avatar{border:0;border-radius:0;background:#ff7a59;color:#1e2a3a;box-shadow:3px 3px 0 #c2543a,6px 6px 0 rgba(30,42,58,.25)}
+.row{border-bottom:2px solid var(--line)}
+.bar:not(.none){border-bottom:8px solid #4c7be0}
+.track{box-shadow:3px 3px 0 var(--line)}
+.dock,.nav{border-top:6px solid #4c7be0}
+.col-fill{box-shadow:6px -5px 0 #c2543a}
+.col-fill b{background:var(--bg)}

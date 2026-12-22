@@ -1,0 +1,21 @@
+/* terminal: phosphor green on black, window frames, prompts, scanlines. */
+:root{--bg:#0d1117;--surface:#0d1117;--soft:#17261c;--ink:#4ddb63;--muted:#86b98f;--line:rgba(77,219,99,.35);
+  --accent:#e3a92b;--accent-ink:#e3a92b;--on-accent:#0d1117;--primary:#4ddb63;--on-primary:#0d1117;
+  --good:#4ddb63;--warn:#e3a92b;--bad:#ff8278;--radius:0px;--stroke:1px solid #4ddb63;--sans:var(--mono);
+  --head:var(--mono);--body:var(--mono);--label:var(--mono);--head-track:0;--ease:steps(1,end);--stage:#030507;
+  --c1:#e3a92b;--c2:#58a6ff;--c3:#4ddb63;--c4:#c792ea;--c5:#ff8278}
+.screen{background-image:repeating-linear-gradient(0deg,rgba(77,219,99,.07) 0 1px,transparent 1px 4px)}
+.device{border-color:#263238}
+/* every card is a window with a title bar */
+.c-card,.gtile,.stats,.c-banner,.c-receipt{border:1px solid var(--ink);border-top:18px solid var(--accent)}
+.c-card:nth-of-type(even),.gtile:nth-of-type(even){border-top-color:#58a6ff}
+.bar h1::before{content:"$ ";color:var(--accent)}
+.bar h1::after{content:"";display:inline-block;width:.55em;height:.9em;margin-left:6px;background:var(--ink);animation:caret 1s steps(1) infinite}
+@keyframes caret{50%{opacity:0}}
+.c-heading h2::before{content:"> ";color:var(--accent)}
+.btn::before{content:"$"}
+.btn{border-color:var(--ink)}
+.btn.text{border-color:transparent}
+.row{border-bottom:1px dashed var(--line)}
+.avatar{border-radius:0;border:1px solid var(--ink)}
+.col-fill b{background:var(--bg)}
