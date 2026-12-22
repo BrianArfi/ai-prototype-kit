@@ -85,6 +85,8 @@ def cmd_build(a):
     out = Path(a.out) if a.out else src.with_suffix('.html')
     if out.resolve() == src.resolve():
         raise Stop('the output would overwrite the text file. Add --out NAME.html')
+    from kitlib import share
+    share.guard(out, sys.modules[__name__])
     page, drawn = render.page(doc, text, src.resolve().parent, a.style)
     write(out, page)
     problems = check.static(doc, text) + [_split(p) for p in drawn]
@@ -256,6 +258,14 @@ def main(argv=None):
     s.add_argument('--slides', help='png: like 2,5-7')
     s.add_argument('--sheet', action='store_true', help='png: one picture of all slides')
     s.add_argument('--size', help='png: like 1920x1080')
+    argv = sys.argv[1:] if argv is None else list(argv)
+    if argv and argv[0] in ('open', 'todo', 'reply', 'done', 'reopen', 'apply'):
+        from kitlib import share                    # they hand their options to comments.py
+        try:
+            return share.main(argv, sys.modules[__name__])
+        except Stop as e:
+            print(e, file=sys.stderr)
+            return e.code
     a = p.parse_args(argv)
     if not a.cmd:
         p.print_help()

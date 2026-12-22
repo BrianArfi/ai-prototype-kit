@@ -52,6 +52,9 @@ def route(a, kit):
     if a.cmd == 'export':
         return export(a, kit)
     if a.cmd in ('build', 'check', 'unpack') and is_deck_file(a.file, kit):
+        if a.cmd == 'build':
+            from . import share
+            share.guard(a.out or Path(a.file).with_suffix('.html'), kit)
         return {'build': build, 'check': check, 'unpack': unpack}[a.cmd](a)
     return None
 
