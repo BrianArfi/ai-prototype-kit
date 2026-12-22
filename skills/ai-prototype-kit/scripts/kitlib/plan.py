@@ -98,7 +98,8 @@ def render(ctx, b):
 
         names = [day(d, True) for d in cols[:-1]]
         step = -(-len(names) // 6)
-        head = ''.join('<span>%s</span>' % (esc(v) if k % step == 0 else '') for k, v in enumerate(names))
+        head = ''.join('<span%s>%s</span>' % (' style="grid-column:span %d"' % min(step, len(names) - k) if step > 1 else '', esc(names[k]))
+                       for k in range(0, len(names), step))      # a label may use the columns it speaks for
         t = _date(o.get('today', ''))
         if t and start <= t < cols[-1]:
             today, now = ((t - start).days + 0.5) * 100.0 / total, day(t)
