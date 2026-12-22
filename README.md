@@ -8,7 +8,7 @@ For anybody who has to show an idea before it is built: product managers, founde
 [![Version 1.0.0](https://img.shields.io/badge/version-1.0.0-green.svg)](CHANGELOG.md)
 [![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-blue.svg)](#install)
 
-![](docs/hero.gif)
+![On the left, lines of the text file coffee-order.md appear: Menu, Customise, Checkout and Order status. On the right, the real phone prototype built from it goes through those four screens, with a click ring on the drink, Add to order and Pay.](docs/hero.gif)
 
 ## The problem
 
@@ -82,6 +82,8 @@ python skills/ai-prototype-kit/scripts/kit.py todo
 
 ## What you can make
 
+![Five real results one after the other: the coffee prototype in the typographic look and in the clay look, a decision page, a pilot proposal page, and the first slide of a deck.](docs/kinds.gif)
+
 | You need | Kind | Say to your agent |
 |---|---|---|
 | A flow on a phone | mockup | "Prototype how a customer orders ahead and picks up." |
@@ -104,7 +106,7 @@ There are 17 looks for mockups and pages, and 6 for decks. `kit.py styles --open
 
 ## Comments on the page
 
-![](docs/comments.gif)
+![Dina pins a comment on the size choice of the prototype: Make Large the default. The agent runs kit.py todo and reads it as text. After the fix Large is the default, the button says $5.10 and the thread is marked done.](docs/comments.gif)
 
 A comment is pinned to the part it is about, on the right screen, with replies in one thread. Reviewers type a name once. They need no account.
 
