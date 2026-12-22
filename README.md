@@ -120,7 +120,16 @@ This uploads nothing. It lists what would become public and prints the command t
 
 ## Measured
 
-<!-- measured: Kubi fills this after the old-against-new test -->
+The same one page brief, given to the same agent (Claude Sonnet 5.5 in Claude Code), one run each:
+
+| | 0.1.3 | 1.0.0 |
+| :--- | :--- | :--- |
+| Prototype of 6 screens: text the agent writes | 16,631 tokens | 2,623 tokens |
+| Cost and time of the whole run | $0.40, 167 s | $0.13, 86 s |
+| Page to read: text the agent writes | 9,331 tokens | 2,984 tokens |
+| Cost and time of the whole run | $0.29, 116 s | $0.13, 85 s |
+
+One brief on one busy computer, so your numbers will differ.
 
 ## How it works
 
