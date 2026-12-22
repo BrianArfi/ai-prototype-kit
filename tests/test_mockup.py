@@ -1,0 +1,152 @@
+# python-ok: public skill, runs on strangers' machines with no build step; plugin directories reject binaries
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+SKILL = Path(__file__).resolve().parents[1] / 'skills' / 'ai-prototype-kit'
+sys.path.insert(0, str(SKILL / 'scripts'))
+
+import chrome  # noqa: E402
+from kitlib import catalog, check, render, screens  # noqa: E402
+
+APP = '''---
+type: mockup
+title: Demo
+---
+# Home
+bar: Demo
+list:
+- One | detail -> more
+nav: Home* | More -> more
+> presenter note
+# More
+bar: More | back
+check: I read it -> set ok=1
+button: Finish | when=ok -> sheet:Why
+# sheet:Why | Why this
+text: Because.
+button: Close -> back
+'''
+
+
+def test_targets_rows_and_notes():
+    doc = screens.parse(APP)
+    home, more = doc['screens']
+    assert home['comps'][1]['rows'][0]['go']['to'] == 'more'
+    assert home['notes'] == ['presenter note']
+    assert more['comps'][1]['go']['set'] == {'ok': '1'}
+    assert more['comps'][2]['when'] == 'ok'
+    assert doc['overlays'][0]['id'] == 'why'
+
+
+@pytest.mark.parametrize('spec,kind', [('back', 'back'), ('next', 'next'), ('off', 'off'), ('toast:Saved', 'toast'),
+                                       ('dialog:A b', 'dialog'), ('set a=1', 'stay'), ('Home', 'screen')])
+def test_target_forms(spec, kind):
+    assert screens.target(spec, 1)['kind'] == kind
+
+
+@pytest.mark.parametrize('bad,says', [('buton: x', 'Did you mean "button"'), ('- row', 'needs a component'),
+                                      ('text: a | colour=red', 'no "colour="'), ('button: x -> http://a.b', 'URL'),
+                                      ('just words', 'not a component line')])
+def test_errors_carry_the_line(bad, says):
+    with pytest.raises(screens.ScreenError) as e:
+        screens.parse('# Home\n' + bad)
+    assert 'line 2' in str(e.value) and says in str(e.value)
+
+
+def test_every_catalog_example_parses_and_draws(tmp_path):
+    cat = catalog()
+    for name, spec in cat['components'].items():
+        doc = screens.parse('# Start\n' + spec['example'])
+        assert doc['screens'][0]['comps'][0]['kind'] == name
+        assert not render.page(doc, '', tmp_path)[1]
+        assert hasattr(render, 'c_' + name) or name in ('bar', 'nav')
+
+
+def test_static_check():
+    text = '# A\nbutton: Go\nbutton: B -> nowhere\nimage: https://x.test/a.png\n# Lost\ntext: TODO'
+    doc = screens.parse(text)
+    msgs = ' '.join(p['msg'] for p in check.static(doc, text))
+    for part in ('does nothing', 'no screen "nowhere"', 'cannot be reached', 'starter words'):
+        assert part in msgs
+    assert 'network' in render.page(doc, text, '.')[1][0]
+
+
+def kit(*args, cwd):
+    return subprocess.run([sys.executable, str(SKILL / 'scripts' / 'kit.py'), *args], cwd=cwd,
+                          capture_output=True, text=True, encoding='utf-8', timeout=90)
+
+
+def test_cli_unpack_parts_and_errors(tmp_path):
+    (tmp_path / 'a.md').write_text(APP, encoding='utf-8')
+    assert kit('build', 'a.md', '--no-check', cwd=tmp_path).returncode == 0
+    assert kit('unpack', 'a.html', '--out', 'b.md', cwd=tmp_path).returncode == 0
+    assert (tmp_path / 'b.md').read_text(encoding='utf-8') == APP
+    assert 'fields:' in kit('parts', 'mockup', 'list', cwd=tmp_path).stdout
+    missing = kit('build', 'none.md', cwd=tmp_path)
+    assert missing.returncode == 2 and 'Traceback' not in missing.stderr
+    assert kit('--version', cwd=tmp_path).stdout.strip() == '1.0.0'
+    assert kit('new', 'mockup', 's.md', cwd=tmp_path).returncode == 0
+    assert 'starter words' in kit('build', 's.md', '--no-check', cwd=tmp_path).stdout
+
+
+def browser_or_skip():
+    try:
+        chrome.find_browser()
+    except chrome.NoBrowser:
+        pytest.skip('no Chrome or Edge on this computer')
+
+
+@pytest.mark.parametrize('device', ['phone', 'desktop'])
+def test_all_components_pass_the_browser_check(tmp_path, device):
+    browser_or_skip()
+    parts = [c['example'] for c in catalog()['components'].values()]
+    text = '---\ndevice: %s\n---\n# Start\n%s\n' % (device, '\n'.join(parts))
+    page, _ = render.page(screens.parse(text), text, tmp_path)
+    (tmp_path / 'all.html').write_text(page, encoding='utf-8')
+    assert check.browser(tmp_path / 'all.html', tmp_path / 's.png') == []
+    assert (tmp_path / 's.png').stat().st_size > 1000
+
+
+def test_show_mode_set_when_and_adapter(tmp_path):
+    browser_or_skip()
+    (tmp_path / 'a.html').write_text(render.page(screens.parse(APP), APP, tmp_path)[0], encoding='utf-8')
+    with chrome.Browser() as b:
+        tab = b.tab(1280, 900)
+        tab.goto(str(tmp_path / 'a.html'))
+
+        def key(k):
+            tab.eval('document.dispatchEvent(new KeyboardEvent("keydown", {key: %s, bubbles: true}))' % json.dumps(k))
+
+        def state():
+            return tab.eval('kit.state()')
+
+        hidden = 'document.querySelector(".screen[data-id=more] .c-button").hidden'
+        key('ArrowRight')
+        assert state()['screen'] == 'more' and tab.eval(hidden) and tab.eval('location.hash') == '#more'
+        key(' ')
+        assert state()['set'] == {'ok': '1'} and not tab.eval(hidden)
+        key(' ')
+        assert state()['overlay'] == 'why'
+        saved = tab.eval('window.ArtifactComments.state()')
+        key('r')
+        assert state() == {'screen': 'home', 'overlay': '', 'set': {}}
+        tab.eval('window.ArtifactComments.restore(%s)' % json.dumps(saved))
+        assert state()['overlay'] == 'why' and state()['set'] == {'ok': '1'}
+        assert tab.eval('window.ArtifactComments.isCurrent(%s)' % json.dumps(saved))
+        key('Escape')
+        key('m')
+        assert tab.eval('document.querySelectorAll("#map .tile").length') == 3
+        key('m')
+        key('n')
+        assert not tab.eval('document.querySelector("#notes").hidden')
+        key('h')
+        assert tab.eval('document.body.classList.contains("bare")')
+        key('1')
+        assert state()['screen'] == 'home'
+        tab.size(390, 844, mobile=True)
+        tab.eval('window.dispatchEvent(new Event("resize"))')
+        assert tab.eval('document.querySelector("#device").classList.contains("full")')

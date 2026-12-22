@@ -127,6 +127,8 @@ input::placeholder,textarea::placeholder{color:var(--muted)}
 [aria-checked="true"] .switch{background:var(--ink)}
 [aria-checked="true"] .switch i{background:var(--bg);transform:translateX(20px)}
 .c-check{border-top:var(--stroke)}
+.c-check+.c-check,.c-toggle+.c-toggle{margin-top:-24px;border-top:0}
+.panel .dock{border-top:0}
 .box,.dot{width:28px;height:28px;flex:none;display:grid;place-items:center;border:1.5px solid var(--ink);border-radius:var(--radius)}
 .box .ic{opacity:0}
 [aria-checked="true"] .box{background:var(--ink);color:var(--bg)}

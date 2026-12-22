@@ -14,7 +14,7 @@ NAV_ICONS = {'home': 'house', 'today': 'house', 'inbox': 'inbox', 'issues': 'lis
              'summary': 'chart-column', 'stats': 'chart-column', 'reports': 'chart-column', 'profile': 'user',
              'me': 'user', 'settings': 'settings', 'search': 'search', 'chat': 'message-circle',
              'team': 'users', 'people': 'users', 'calendar': 'calendar', 'map': 'map', 'alerts': 'bell',
-             'handover': 'arrow-left-right', 'history': 'history', 'orders': 'package', 'record': 'mic'}
+             'handover': 'arrow-left-right', 'confirm': 'check-check', 'history': 'history', 'orders': 'package', 'record': 'mic'}
 TONE_ICONS = {'good': 'circle-check', 'warn': 'triangle-alert', 'bad': 'octagon-alert', 'info': 'info'}
 
 
@@ -398,7 +398,7 @@ def page(doc, source, base, style=None):
         screens.append(
             '<div class="overlay %s" data-id="%s" data-line="%d"><div class="scrim" data-go="back"></div>'
             '<div class="panel" role="dialog" aria-label="%s"><div class="grab"></div><h3>%s</h3><div class="body">%s</div>%s</div></div>'
-            % (s['kind'], esc(s['id']), s['line'], esc(s['name']), esc(s['name']), top + body,
+            % (s['kind'], esc(s['id']), s['line'], esc(s['name']), esc(s['sub'] or s['name']), top + body,
                '<div class="dock">%s</div>' % dock if dock else ''))
     data = {'screens': [{'id': s['id'], 'name': s['name'], 'sub': s['sub'], 'notes': ' '.join(s['notes'])}
                         for s in doc['screens']],
