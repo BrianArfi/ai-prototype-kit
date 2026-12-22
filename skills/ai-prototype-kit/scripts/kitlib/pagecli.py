@@ -29,7 +29,9 @@ def route(a, kit):
 def new(a, kit):
     from kitlib import presets
     name = getattr(a, 'preset', None) or 'explainer'
-    out = Path(a.file or '%s.md' % name)
+    if name in ('pitch', 'update', 'teaching') or getattr(a, 'style', None):
+        raise kit.Stop('--for %s and --style are for decks. Type: %s new deck FILE' % (name, kit.ME))
+    out = Path(a.file or getattr(a, 'out', None) or '%s.md' % name)
     if out.exists():
         raise kit.Stop('%s is already there. Pick another name: %s new page NAME.md' % (out, kit.ME))
     kit.write(out, presets.starter(name))
