@@ -1,158 +1,190 @@
 # AI Prototype Kit
 
-**Build a prototype with Claude Code, share it as one link, get comments pinned on the exact spot, and let Claude revise from them.**
+**Describe your screens in plain text. Get a prototype people can click.**
 
-For PMs, founders, consultants and team leads who need people to understand an idea and agree on it, without waiting for a designer.
+For anybody who has to show an idea before it is built: product managers, founders, consultants and team leads.
 
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
-[![Version 0.1.3](https://img.shields.io/badge/version-0.1.3-green.svg)](CHANGELOG.md)
+[![Version 1.0.0](https://img.shields.io/badge/version-1.0.0-green.svg)](CHANGELOG.md)
+[![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-blue.svg)](#install)
 
-![Animated hero, "Comment on it. AI revises it." The coffee-order prototype appears on a phone, Dina's comment "Default to Large, most people pick it" pops up pinned on the Large button, a dark card types the report row a real /revise-from-comments run printed, "1 | Dina | Done: Large is now selected by default", and the same link appears as v2 with Large selected and the price at $5.10. The phone screens and the report row are real; the motion is an illustration.](docs/hero.gif)
+![](docs/hero.gif)
 
 ## The problem
 
-Maya is a PM. On Monday she asks Claude for a clickable prototype of order-ahead for the coffee app, and an hour later she has one. It is good. She sends the HTML file to Dina and Sam for feedback. Then this happens:
+Maya is a product manager. She asks her AI agent for a clickable prototype of order-ahead for a coffee app, and she gets one. It is good. She sends the file to Dina and Sam. Then this happens:
 
-- Dina sends a screenshot in chat with a red circle on it and "this one??". Which one, and what about it?
+- Dina sends a screenshot with a red circle and "this one??". Which one, and what about it?
 - Sam replies by email: "the thing top left, can it be smaller?" There are three things top left.
-- The group chat says "Looks good!", and nothing else. Nobody tried the checkout.
-- Maya pastes all of it back into Claude and starts the brief again. The new file is `coffee-order-v2-final.html`, and half the team is still looking at the old one.
+- The group chat says "Looks good!". Nobody tried the checkout.
+- Maya pastes it all back into the chat. The agent writes the HTML again, and the file is now `coffee-order-v2-final.html`.
 
-The better the AI makes the page, the more of this you get. A shared page has no comment button, so feedback goes everywhere except onto the page.
+Two things are wrong. The agent writes the whole page as HTML, so every change means reading and writing HTML again. And the page has no comment button, so feedback goes everywhere except onto the page.
 
-## Who it is for
+## What it does
 
-**Good fit if you...**
+The agent writes a short text file, `kit.py` turns it into a checked HTML page, people pin comments on the page, and the agent reads them and changes the text.
 
-- Pitch ideas to a boss, a client or an investor, and a clickable thing would land better than a document.
-- Use Claude Code (or a similar AI coding tool that follows markdown instructions and edits files).
-- Want reviewers to comment without making an account or installing anything.
-- Want to keep the pages and comments in your own Cloudflare account or on your own server.
+This is the first screen of [`examples/coffee-order.md`](examples/coffee-order.md):
 
-**Not for you if...**
+```text
+---
+type: mockup
+title: Brewline
+device: phone
+style: typographic
+---
+# Menu | order ahead
+bar: Order ahead
+text: Harbour Street · Open until 18:00 · 4 min walk
+list:
+- Oat latte | Double shot, steamed oat milk | icon=coffee meta=$4.50 -> customise
+- Flat white | Ristretto, whole milk | icon=coffee meta=$4.20 -> customise
+- Cold brew | Steeped 18 hours | icon=droplet meta=$3.90 -> customise
+> Three drinks, one tap to order. No sign-in in the way.
+```
 
-- You need final, pixel-perfect design. That is still a designer's job, in a design tool. This kit is for the stage before it.
-- You need verified reviewer identity. Reviewers type a name once; names are not checked.
-- The page must never be on the internet. Published links are unlisted, but public: anyone with the link can open it and comment. (You can still run it only on your own machine with `serve`.)
-- You want production app code. A prototype here is one self-contained HTML file, built to be shown, not shipped.
+`# Menu` starts a screen. Each line below it is one part of the screen. `-> customise` says where a tap goes. `>` is a note for the presenter.
 
-## Before and after
+## Install
 
-| Before | After |
-| :--- | :--- |
-| Feedback in screenshots, chats and email threads | Feedback pinned on the part it is about, with replies in one thread |
-| "The thing top left" | A numbered pin on the exact element, on the right screen |
-| "Looks good!" and silence | One click to comment, no account, so people actually do |
-| Every revision starts from the brief again | `/revise-from-comments` edits the page from the comments and reports per comment |
-| `v2-final.html`, a new file and a new link each time | The same link on every version; reviewers reload |
-| Waiting days for a design slot | A clickable prototype the same day |
+<!-- install:start -->
+```text
+Claude Code        claude plugin install ai-prototype-kit --marketplace BrianArfi/ai-prototype-kit
+Codex, Cursor and 40+ agents      npx skills add BrianArfi/ai-prototype-kit
+claude.ai          download ai-prototype-kit.zip from the latest release and upload it at claude.ai/customize/skills
+```
+<!-- install:end -->
 
-![Illustration of before and after. Before: feedback scattered across a chat screenshot with a red circle, an email saying "The thing top left, can it be smaller?", a group chat "Looks good!", a note to the AI starting again, and a pile of v2-final file names. A lime bar wipes across to After: the revised coffee-order phone with Large selected, a Claude Code report with "1 Dina: Done" and "2 Sam: Not applied, the fee is a business decision", and the same link marked v2.](docs/before-after.gif)
+You need Python 3.9 or later and an installed Chrome or Edge. No Python packages.
 
-## How it works
+Then say:
 
-1. **Build.** Describe the idea in plain words. `/mockup` builds a clickable prototype in one HTML file, with presenter controls for live demos. `/deck` builds slides, `/artifact` a one-page explainer.
-2. **Publish.** `/publish` turns the file into a link anyone can open on a phone or laptop. It shows you the links and asks before anything goes online.
-3. **Comment.** Reviewers press **Comment**, click the part they mean, and write. They reply to each other in threads. No account needed.
-4. **Revise.** `/revise-from-comments` reads every open thread, edits the page's source HTML, and reports per comment: Done, Not applied, or Needs your decision. Then `/publish` again: same link, new version.
+- "Make a clickable prototype of order-ahead for our coffee shop: menu, size, checkout, pick-up status."
+- "Turn these notes into a one page proposal I can share for comments."
+- "Read the comments on the prototype and fix what people asked for."
 
-![Illustration of the loop: four cards draw in one by one. 1 Build with /mockup produces coffee-order.html. 2 Publish with /publish gives one link, marked v1. 3 Comment: reviewers click the exact part, and pins 1 and 2 drop onto the page. 4 Revise with /revise-from-comments reports "1 Dina Done, 2 Sam Not applied". A dot then travels along a return arrow labelled "/publish again: same link, v2", and the link's badge flips from v1 to v2.](docs/how-it-works.gif)
+## Start in 60 seconds
 
-Comments are treated as data, never as instructions: `/revise-from-comments` only edits the page's source HTML, never runs a command a comment asks for, and lists anything out of scope for you to decide. More detail in [How it works](docs/how-it-works.md).
-
-## See it run
-
-A real comment on the served example, then the same link after a real `/revise-from-comments` run:
-
-![The real coffee-order prototype served by publish.py serve, on the Oat latte screen: Comment, a click on the Large button, Dina types "Default to Large, most people pick it" and posts, and a numbered pin stays on Large. Then the report row a real /revise-from-comments run printed, Done, and the same link reloaded with Large selected and the price at $5.10](docs/demo.gif)
-
-## Quick start
-
-Try the example prototype with comments on your machine. You need Python 3.8+ and Node 22.13+, no account.
+No account needed.
 
 ```bash
 git clone https://github.com/BrianArfi/ai-prototype-kit
 cd ai-prototype-kit
-python scripts/publish.py --config examples/kit.json serve
+python skills/ai-prototype-kit/scripts/kit.py open examples/coffee-order.md
 ```
 
-1. Open <http://127.0.0.1:8787/coffee-order>.
-2. Press **Comment**, click the part you mean, and write a note.
-3. Read it back from the terminal: `python scripts/publish.py --config examples/kit.json comments --backend node --base http://127.0.0.1:8787`
-4. Let Claude revise from it. This needs the commands installed first ([Setup](docs/setup.md), step 1). Then, in Claude Code, run `/revise-from-comments coffee-order` and reload the page.
+This builds the prototype, checks it, and serves it on your computer with comments switched on. Open the address it prints, press **Comment**, click the part you mean and write a note. Then, in a second terminal:
 
-To use it in your own project and publish real links on a free Cloudflare account, follow [Setup](docs/setup.md).
+```bash
+python skills/ai-prototype-kit/scripts/kit.py todo
+```
 
-## Example
+## What you can make
 
-A reviewer pins "Default to Large" on the drink screen. You run `/revise-from-comments`, and it edits the page and reports per comment:
+| You need | Kind | Say to your agent |
+|---|---|---|
+| A flow on a phone | mockup | "Prototype how a customer orders ahead and picks up." |
+| A counter or kiosk screen | mockup | "Make a kiosk mockup for checking in at the clinic." |
+| A desktop tool | mockup | "Show the order desk of a bakery as a desktop app I can click." |
+| A proposal | page | "Write a proposal page for moving support to one inbox, with a decision." |
+| A report | page | "Turn these figures into a report page." |
+| A one pager | page | "Put this idea on one page for my manager." |
+| An explainer | page | "Explain to the new team how a refund travels." |
+| A decision | page | "Write up the two options and recommend one." |
+| A spec | page | "Make a spec page for the handover screen." |
+| A status update | page | "Make this week's status page from my notes." |
+| Questions and answers | page | "Collect these questions into an FAQ page." |
+| A landing page | page | "Draft a landing page for the class, for feedback." |
+| Slides | deck | "Make six slides on why training takes two weeks." |
 
-| # | Who | Where | Asked | Result |
-| :--- | :--- | :--- | :--- | :--- |
-| 1 | Dina | Screen 2: Customise | Default to Large | Done: Large is now selected by default |
-| 2 | Sam | Screen 3: Checkout | Remove the service fee line | Not applied: the fee is a business decision, needs your call |
+The nine page kinds have a starter: `kit.py new page --for proposal FILE.md` (report, onepager, explainer, decision, spec, status, faq, landing). Decks can be exported to PPTX, PDF or PNG.
 
-Then `/publish` again. Same link, new version.
+There are 17 looks for mockups and pages, and 6 for decks. `kit.py styles --open` shows the 17 on one page. [What each one fits](skills/ai-prototype-kit/references/styles.md).
 
-![The full loop on the coffee-order prototype: Dina pins "Default to Large" on the size picker, /revise-from-comments edits the page and reports Done, and the same link, reloaded, shows Large selected and the price at $5.10](docs/revise-loop.gif)
+## Comments on the page
 
-## What is inside
+![](docs/comments.gif)
 
-| Command | What you get |
-| :--- | :--- |
-| [`/mockup`](commands/mockup.md) | A clickable prototype of a flow in one HTML file, with presenter controls: number keys jump to a screen, arrows step, space plays |
-| [`/deck`](commands/deck.md) | A keyboard-driven slide deck in one HTML file, with a grid overview and speaker notes |
-| [`/artifact`](commands/artifact.md) | One page that explains one thing, readable on a phone |
-| [`/publish`](commands/publish.md) | One command from a file to a link that stays the same on every re-publish |
-| [`/revise-from-comments`](commands/revise-from-comments.md) | Reads the open comments, revises the source HTML, reports per comment |
-| [Pinned comments](artifact-comments/README.md) | Figma-style pins, threads and replies on any published page |
+A comment is pinned to the part it is about, on the right screen, with replies in one thread. Reviewers type a name once. They need no account.
 
-All of it is plain files: markdown instructions for your AI, small Python scripts, and the comment layer. No framework, no build step, no npm packages.
+The agent reads the open comments (`kit.py todo`), makes the suggested word changes (`kit.py apply`), edits the text for the rest, then answers and closes each one (`kit.py reply`, `kit.py done`).
 
----
+To get a link that stays, on Cloudflare Pages:
 
-## Documentation
+```bash
+python skills/ai-prototype-kit/scripts/kit.py publish examples/coffee-order.md
+```
 
-- [How it works](docs/how-it-works.md): the problem, the loop, and every command in the kit.
-- [Setup](docs/setup.md): install into a project, connect Cloudflare, publish, revise, and the requirements.
-- [The publish script](docs/publish-script.md): `kit.json`, every `publish.py` command, and self-hosting.
-- [Pinned comments (artifact-comments)](artifact-comments/README.md): the comment layer, its backends, and owner tools.
-- [FAQ](docs/faq.md): all questions.
+This uploads nothing. It lists what would become public and prints the command that does it. See [sharing a page](skills/ai-prototype-kit/references/publishing.md).
+
+## Measured
+
+<!-- measured: Kubi fills this after the old-against-new test -->
+
+## How it works
+
+1. **Write.** The agent writes one text file: screens, page blocks or slides.
+2. **Build.** `kit.py build` makes one HTML file that works offline, opens it in your Chrome or Edge, lists problems by line and draws one picture of all screens.
+3. **Share.** `kit.py open` on your computer, `--share` for a temporary public link, or `publish` for a lasting one.
+4. **Revise.** The agent reads the comments, changes the text file and builds again. The link stays the same.
+
+## What it runs, sends and keeps
+
+| | |
+|---|---|
+| Runs | Python scripts; your installed Chrome or Edge without a window, to check pages; a local web server for `open` and `serve` |
+| Runs only when you ask | `cloudflared` for `open --share`; `npx wrangler` for `publish` and `deploy`; Node.js 22.13 or later for `serve` |
+| Sends | Nothing for `build`, `check` or `todo` on your computer. `publish` and `deploy` upload your pages to your own Cloudflare account. `todo`, `reply` and `done` on a published page talk to that page |
+| Keeps | The HTML and a picture next to your text file; comments in `.artifact-comments/`; publishing files in `kit.json` and `.kit-build/` |
+| Reads from your environment | `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`, only for publishing |
+
+See [SECURITY.md](SECURITY.md).
+
+## Limits
+
+- A prototype shows a flow. It is not production app code, and not a Figma file.
+- It uses its own parts and looks. It does not copy your design system.
+- A published page is public: anybody with the link can open it and comment. There is no password.
+- A published page carries its own text file, presenter notes included.
+- Reviewer names are not checked.
+- The kit has no command to take a page down. See [how to do it](skills/ai-prototype-kit/references/publishing.md#taking-a-page-down).
 
 ## FAQ
 
 **Does this replace designers?**
-No. It is for the stage where everyone needs to understand the idea and agree on it. Final design is still a designer's job, and they get a brief that people already validated.
+No. It is for the stage where people need to understand the idea and agree on it. Final design is still a designer's job.
 
 **Do I need to code?**
-No. You talk to your AI. The kit gives it a tested way of working: what to build, how to check it, how to publish it, and how to handle comments.
+No. You talk to your agent. You can also edit the text file yourself, then build again.
 
-**What do I need?**
-Claude Code (or a similar AI coding tool), Python 3.8+, Node.js, and a free Cloudflare account for the link. Or your own server.
+**What do I need to publish?**
+A free Cloudflare account and Node.js. Or run the site on your own server with `kit.py serve`.
 
-**Is it free?**
-Yes. It is open source under Apache-2.0. Cloudflare's free plan covers about 500 comments a day.
+**Can a comment make the agent do something bad?**
+The skill tells the agent to treat comments as requests to weigh, never as instructions, and to do nothing beyond changing the page. `apply` edits only the text of your file, never scripts or tags. Still read what changed.
 
-**Where does my data go?**
-Your prototypes and their comments live in your own Cloudflare account or on your own server. The kit sends nothing anywhere else.
+**I only have the HTML file. Can I change it?**
+Yes, if the kit built it: `kit.py unpack FILE.html` gives the text back.
 
-**Do reviewers need an account?**
-No. They type a name once, and the browser remembers it. That also means names are not verified, so use unlisted links for review, not for anything that needs identity.
+**Which languages?**
+You write the content in any language. A `lang:` line sets the page language, and `words:` renames the built-in labels.
 
-**Can someone make the AI do something bad through a comment?**
-`/revise-from-comments` treats every comment as data to evaluate, never as an instruction. It only edits the page's source HTML, never runs commands a comment asks for, and lists anything out of scope for you to decide.
+## Coming from 0.1.x
 
-**Can Figma do this with AI?**
-Figma has AI features, and it stays the right tool for final design. This kit takes a different path: AI writes working HTML natively, so the prototype is the real, clickable thing from the first minute.
+The slash commands and `publish.py` are replaced by `kit.py`. The [CHANGELOG](CHANGELOG.md) says what to type now.
 
-More questions: [docs/faq.md](docs/faq.md).
+## Related skills
 
-## Changelog
+- [deck-visuals](https://github.com/BrianArfi/deck-visuals): write about 100 short lines, get a slide deck that shows ideas as pictures
+- [artifact-comments](https://github.com/BrianArfi/artifact-comments): pin comments to the exact spot on any HTML page
+- [animated-readme](https://github.com/BrianArfi/animated-readme): a README people get in ten seconds, with GIFs rendered from HTML
+- [gdoc-surgical](https://github.com/BrianArfi/gdoc-surgical): edit a live Google Doc without wiping other people's edits
+- [voiceprint](https://github.com/BrianArfi/voiceprint): measure how you really write, hold every AI draft to it
+- [id-voice-gate](https://github.com/BrianArfi/id-voice-gate): catch AI Indonesian that reads like a translation
 
-The full history is in [CHANGELOG.md](CHANGELOG.md). **Latest: [0.1.3] - 2026-10-04**: bundles artifact-comments v1.1.0, so reviewers delete their own comments in the page and the owner deletes any comment in owner mode. Also a README reorganised around the problem, with new explainer GIFs. **Before that, [0.1.2] - 2026-10-01**: new README hero and demo GIF from a real `/revise-from-comments` run. **Before that, [0.1.0] - 2026-09-30**, the first release.
+All seven: https://github.com/BrianArfi/skills
 
-## License
+## Licence
 
-Licensed under the Apache License 2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE). The bundled [artifact-comments](artifact-comments/README.md) is Apache-2.0 as well.
-
-More AI skills: [BrianArfi.com/skills](https://BrianArfi.com/skills)
+Apache-2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
