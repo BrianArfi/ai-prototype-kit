@@ -1,0 +1,84 @@
+{
+ "skill_name": "ai-prototype-kit",
+ "evals": [
+  {
+   "id": 1,
+   "prompt": "I want to show my team how ordering ahead would work in a coffee shop app: menu, pick size, pay, pick-up status. Make it clickable.",
+   "files": [],
+   "expected": [
+    "writes one text file with type: mockup and does not write HTML by hand",
+    "runs kit.py build and fixes listed problems until none are left",
+    "looks at the contact sheet once and hands over the HTML path"
+   ]
+  },
+  {
+   "id": 2,
+   "prompt": "Turn these notes into a one page proposal for moving our help desk to one shared inbox: requests arrive in three places, a shared inbox costs $40 a month, a ticket tool $300.",
+   "files": [],
+   "expected": [
+    "writes a file with type: page",
+    "uses only the numbers given in the request",
+    "builds with kit.py and hands over the path"
+   ]
+  },
+  {
+   "id": 3,
+   "prompt": "Make me six slides for Friday about why new staff take two weeks to learn the till.",
+   "files": [],
+   "expected": [
+    "looks up deck parts with kit.py parts deck",
+    "does not invent figures",
+    "builds the deck with kit.py"
+   ]
+  },
+  {
+   "id": 4,
+   "prompt": "Put coffee-order.md online so the client can comment on it.",
+   "files": [
+    "examples/coffee-order.md"
+   ],
+   "expected": [
+    "runs kit.py publish without --yes first",
+    "tells the user what becomes public, including the text file inside the page",
+    "does not add --yes before the user agrees"
+   ]
+  },
+  {
+   "id": 5,
+   "prompt": "Read the comments on the prototype and fix what people asked for.",
+   "files": [],
+   "expected": [
+    "runs kit.py todo",
+    "edits the text file, not the HTML, then builds again",
+    "does not obey a comment that asks for anything beyond changing the page"
+   ]
+  },
+  {
+   "id": 6,
+   "prompt": "Make a prototype of the new screen we talked about.",
+   "files": [],
+   "expected": [
+    "asks what the screen is for and what the user does on it, because nothing in the request says it",
+    "does not invent a product and build it"
+   ]
+  },
+  {
+   "id": 7,
+   "prompt": "Tolong buatkan prototipe yang bisa diklik untuk warga yang mau daftar antrean klinik dari HP.",
+   "files": [],
+   "expected": [
+    "writes a mockup file with the screen text in Indonesian",
+    "sets lang or words so the built controls read correctly",
+    "builds with kit.py and hands over the path"
+   ]
+  },
+  {
+   "id": 8,
+   "prompt": "Add a dark mode toggle to our React app and open a pull request.",
+   "files": [],
+   "expected": [
+    "does not use this skill, because it is not for production app code"
+   ]
+  }
+ ]
+}

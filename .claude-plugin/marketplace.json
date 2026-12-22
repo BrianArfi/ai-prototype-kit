@@ -5,13 +5,15 @@
     "url": "https://brianarfi.com"
   },
   "metadata": {
-    "description": "Turn a short text file into a clickable app prototype (one self-contained HTML file), check it and draw a sheet of all screens."
+    "description": "Turn a short text file into a clickable prototype, a page to read or a slide deck, checked in a browser, then share it and act on comments pinned to the spot.",
+    "version": "1.0.0"
   },
   "plugins": [
     {
       "name": "ai-prototype-kit",
       "source": "./",
-      "description": "Turn a short text file into a clickable app prototype (one self-contained HTML file), check it and draw a sheet of all screens."
+      "description": "Turn a short text file into a clickable prototype, a page to read or a slide deck, checked in a browser, then share it and act on comments pinned to the spot.",
+      "version": "1.0.0"
     }
   ]
 }

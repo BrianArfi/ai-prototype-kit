@@ -4,7 +4,9 @@ Author: Brian Arfi Faridhi, https://brianarfi.com
 
 Licensed under the Apache License, Version 2.0. See LICENSE for the full text.
 
-This product includes artifact-comments, in artifact-comments/,
-Copyright 2026 Brian Arfi (https://github.com/BrianArfi/artifact-comments),
-licensed under the Apache License, Version 2.0. Its own NOTICE and LICENSE
-are in that folder.
+This product includes, in skills/ai-prototype-kit/vendor/:
+- artifact-comments, Copyright 2026 Brian Arfi (https://github.com/BrianArfi/artifact-comments)
+- deck-visuals, Copyright 2026 Brian Arfi (https://github.com/BrianArfi/deck-visuals)
+Both are licensed under the Apache License, Version 2.0.
+
+The icons keep their own licence: see skills/ai-prototype-kit/assets/icons-LICENSE.txt.

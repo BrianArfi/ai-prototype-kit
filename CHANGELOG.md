@@ -3,17 +3,52 @@
 All notable changes to the AI Prototype Kit are recorded here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [1.0.0] - 2026-12-22
+
+The agent no longer writes HTML by hand. It writes a short text file, and `kit.py` builds and checks the page. Below, `kit.py` is `python skills/ai-prototype-kit/scripts/kit.py`.
 
 ### Added
-- Design v2 for `/artifact` and `/deck`: a shared stylesheet, `assets/artifact-base.css`. Warm off-white page, softer ink, 17px body with 1.65 line height, system display font for headings, monospace only for codes, rounded cards with a light shadow, calmer tables, status tags with icon and word, chart colour tokens, light, dark and print. `/artifact` now says to inline it, lead every number with a visual, put decision cards near the top of a report that asks for action, and screenshot light and dark before handing over. `/mockup` keeps its style gallery.
-
-### Added
-- Style gallery. `assets/style-gallery.html` is one static page showing 17 styles (math, typographic, cutpaper, sketchbook, riso, terminal, isometric, blueprint, neo brutalism, whiteboard, liquid morph, holographic neon, glass morphism, clay 3D, ASCII art, pixel art, art deco) with a copy-the-name picker.
-- `docs/styles.md`: a token block and a list of moves for each style.
+- Three kinds of text file: `type: mockup` (screens to click through), `type: page` (something to read, with nine starting presets) and slide decks. `kit.py new`, `build`, `check`, `unpack`, `parts`.
+- `build` checks the result in the installed Chrome or Edge, lists what is wrong by line and draws one picture of all screens.
+- A built file works offline and carries its own text file, so `unpack` gets the text back.
+- 17 looks for mockups and pages, and 6 for decks. `kit.py styles --open` shows the 17 on one page.
+- `kit.py export FILE --pptx|--pdf|--png` for decks.
+- `kit.py open FILE` serves a page with pinned comments on this computer, with `--lan` or a temporary `--share` link. No account needed.
+- `kit.py todo`, `reply`, `done`, `reopen` and `apply` read and answer comments, on this computer or on a published page.
+- `kit.py publish FILE`: build, add and deploy in one step. Without `--yes` it uploads nothing and lists what would become public.
+- A plugin manifest, so the repository can be installed as a plugin. `SECURITY.md` and `evals/evals.json`.
+- Examples as text files: `examples/coffee-order.md`, `bakery-orders.md`, `clinic-kiosk.md`, `home-repair.md`, `decision.md`, `relay-page.md`.
 
 ### Changed
-- `/mockup` now asks which style to use and shows the gallery, instead of choosing a look itself. The old behaviour is the `typographic` default when the user says "you choose".
+- The skill now lives in `skills/ai-prototype-kit/`, with deck-visuals and artifact-comments carried inside it. Python 3.9 or later, standard library only.
+- The five slash commands are gone. Ask in plain words, or type:
+
+| Old | Now |
+|---|---|
+| `/mockup` | `kit.py new mockup FILE.md`, then `kit.py build FILE.md` |
+| `/artifact` | `kit.py new page --for proposal FILE.md`, then `build` |
+| `/deck` | `kit.py new deck FILE.md`, then `build` |
+| `/publish` | `kit.py publish FILE.md`, then again with `--yes` |
+| `/revise-from-comments` | `kit.py todo`, `kit.py apply FILE.md`, `kit.py reply N "text"`, `kit.py done N` |
+| `python scripts/publish.py init, add, deploy, serve, list, comments` | the same words after `kit.py` |
+| `python scripts/publish.py build` | `kit.py site` (`kit.py build` now turns a text file into HTML) |
+| `publish.py --config kit.json COMMAND` | `kit.py COMMAND --config kit.json` |
+| `python scripts/install.py PROJECT` | copy `skills/ai-prototype-kit/` into the project's `.claude/skills/`, or install the plugin |
+| `python scripts/vendor_comments.py` | `python scripts/vendor.py` (for maintainers) |
+
+- `scripts/publish.py` and `scripts/install.py` now only print what to type and exit with code 2.
+- `kit.py` exits with 0 (fine), 1 (the check found problems) or 2 (cannot do it). The old publish script used 1 for errors.
+- You are asked for a look only when you care about it. `typographic` is the default.
+- A `source` in `kit.json` may be a text file. It is built when the HTML is missing or older.
+
+### Removed
+- `commands/*.md`, the root `SKILL.md`, the `artifact-comments/` folder, `examples/coffee-order.html` (now `coffee-order.md`), and the long pages in `docs/`, now in the README and `skills/ai-prototype-kit/references/`.
+
+### Fixed
+- A page that only mentioned `artifact-comments.js` in its text got no comment button when published. Now only a real script tag counts.
+- `serve --token` passed the token on the command line, where other programs can see it. It is now passed in the environment.
+- Token values are hidden in the output of `wrangler` and of the comments tool.
+- Publishing refuses a page that holds the path of your home folder.
 
 ## [0.1.3] - 2026-10-04
 
