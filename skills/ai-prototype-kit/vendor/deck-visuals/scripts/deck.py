@@ -12,6 +12,7 @@ Exit codes: 0 done, 1 check found problems, 2 bad input, 3 no browser for check.
 """
 import argparse
 import base64
+import difflib
 import json
 import re
 import sys
@@ -231,8 +232,25 @@ def parse(text):
                     bad.append('line %d: this row needs %d cells after its name' % (it['line'], len(cols)))
         bad += scene_rules(n, b)
     if bad:
-        raise Problem('\n'.join(bad[:20]) + ('\nand %d more' % (len(bad) - 20) if len(bad) > 20 else ''))
+        raise Problem('\n'.join(bad[:20] + (['and %d more' % (len(bad) - 20)] if len(bad) > 20 else []) + how(doc, bad, cat)))
     return doc
+
+
+def how(doc, bad, cat):
+    """The rules of the scenes these problems are about, two at most: the answer to the next question."""
+    names = []
+    for msg in bad:
+        m = re.match(r'(slide|line) (\d+)', msg)
+        n = int(m.group(2)) if m else 0
+        block = (doc['blocks'][n - 1] if m.group(1) == 'slide' else
+                 next((b for b in reversed(doc['blocks']) if b['line'] <= n), None)) if m else None
+        kind = block and block['kind']
+        if kind and kind not in cat['kinds']:
+            kind = (difflib.get_close_matches(kind, list(cat['kinds']), 1) or [None])[0]
+        if kind and kind not in names:
+            names.append(kind)
+    rows = outline.reference(cat, names[:2]).split('\n') if names else []
+    return [x for x in rows if x and not x.startswith('**')]
 
 
 def data_uri(src, base, line):

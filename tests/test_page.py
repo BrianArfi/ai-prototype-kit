@@ -94,6 +94,28 @@ def test_plan_dates_are_to_scale():
     assert 'inset-inline-start:87.500%' in html
 
 
+def test_plan_reads_what_the_rows_say():
+    weeks = build('# P\n@plan\n- Setup | Week 1\n- Run | Week 2..Week 4 | two sites\n')
+    assert weeks[1] == [] and '--cols:' + ' '.join(['minmax(0,1fr)'] * 4) in weeks[0]
+    assert 'inset-inline-start:25.000%;width:75.000%' in weeks[0]
+    dates = build('# P\n@plan\nunit: day\n- a | 2026-01-05..2026-01-06\n- b | 2026-01-08\n')
+    assert dates[1] == [] and 'inset-inline-start:0.000%;width:50.000%' in dates[0]
+    over = ['Week 1', 'Week 2', 'Pre-launch', 'Go live']
+    for value, want in (('2', (1, 1)), ('1-3', (0, 2)), ('Week 1 to Week 2', (0, 1)), ('week 2 - pre-launch', (1, 2)),
+                        ('Pre-launch', (2, 2)), ('Pre-launch-Go live', (2, 3)), ('3-1', None), ('Week 9', None)):
+        assert page.period(value, over) == want, value
+
+
+def test_an_error_brings_the_rules_of_its_block(tmp_path):
+    (tmp_path / 'p.md').write_text('---\ntype: page\n---\n# Hi\n@hero\n# The pilot\n@plan\ntag: x\n- Leads | 12\n'
+                                   '# Next\n@bars\n- a | many\n', encoding='utf-8')
+    r = subprocess.run([sys.executable, str(SKILL / 'scripts' / 'kit.py'), 'build', 'p.md', '--no-check'], cwd=tmp_path,
+                       capture_output=True, text=True, encoding='utf-8', timeout=60)
+    assert r.returncode == 2
+    assert re.findall(r'line (\d+):', r.stderr) == sorted(re.findall(r'line (\d+):', r.stderr), key=int)
+    assert '### @plan' in r.stderr and '### @bars' in r.stderr and 'over: Week 1' in r.stderr and '### @hero' not in r.stderr
+
+
 def test_words_follow_lang():
     html, problems = build('---\nlang: id\nwords: owner=PIC\n---\n# K\n@decision\nrecommend: x\nowner: y\nwhy: z\n')
     assert problems == [] and '>PIC<' in html and '>Alasan<' in html

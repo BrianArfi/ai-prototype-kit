@@ -188,11 +188,13 @@ def period(value, over):
             return names.index(s)
         return int(s) - 1 if s.isdigit() and 0 < int(s) <= len(over) else None
 
-    if value.strip().lower() in names:
+    if one(value) is not None:
         return (one(value),) * 2
-    a, _, z = value.partition('-')
-    first, last = one(a), one(z or a)
-    return None if first is None or last is None or last < first else (first, last)
+    for m in re.finditer(r'\s*(?:\.\.|\u2013|-|\bto\b)\s*', value):        # 1-3, Week 1..Week 3, March to May
+        first, last = one(value[:m.start()]), one(value[m.end():])
+        if first is not None and last is not None and first <= last:
+            return first, last
+    return None
 
 
 def slug(text, used):

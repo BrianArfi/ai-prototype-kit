@@ -50,7 +50,20 @@ def parsed(path):
         return text, screens.parse(text)
     except screens.ScreenError as e:
         more = ['and %d more' % (len(e.problems) - LIMIT)] if len(e.problems) > LIMIT else []
-        raise Stop('\n'.join(['%s: %s' % (Path(path).name, p) for p in e.problems[:LIMIT]] + more))
+        raise Stop('\n'.join(['%s: %s' % (Path(path).name, p) for p in e.problems[:LIMIT]] + more
+                             + how(text, e.problems)))
+
+
+def how(text, problems):
+    """The fields of the components these problems are about, two at most: the answer to the next question."""
+    comps, rows, out = catalog()['components'], text.split('\n'), []
+    for p in problems:
+        n = p.startswith('line ') and int(p[5:].split(':')[0])
+        kind = next((r.split(':')[0].strip() for r in reversed(rows[:n or 0])
+                     if not r.lstrip().startswith(('- ', '+ ', '>'))), '')
+        if kind in comps and kind not in out:
+            out.append(kind)
+    return ['%s: %s. Example:\n%s' % (k, comps[k]['fields'], comps[k]['example']) for k in out[:2]]
 
 
 def report(problems, as_json, show_all=False, **extra):

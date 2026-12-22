@@ -130,6 +130,13 @@ def test_cli_unpack_parts_and_errors(tmp_path):
     assert 'starter words' in kit('build', 's.md', '--no-check', cwd=tmp_path).stdout
 
 
+def test_an_error_brings_the_fields_of_its_component(tmp_path):
+    (tmp_path / 'a.md').write_text('# A\nchart: Sales\nstepz: 1\ntext: x | colour=red\n', encoding='utf-8')
+    r = kit('build', 'a.md', '--no-check', cwd=tmp_path)
+    assert r.returncode == 2 and 'chart: Loaves sold | unit=loaves' in r.stderr and 'Did you mean' in r.stderr
+    assert r.stderr.count('Example:') == 2
+
+
 def browser_or_skip():
     try:
         chrome.find_browser()

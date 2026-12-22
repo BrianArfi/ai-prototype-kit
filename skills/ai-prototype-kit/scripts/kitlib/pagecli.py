@@ -39,6 +39,34 @@ def new(a, kit):
     return 0
 
 
+def _fields(cat, name, short=False):
+    """What a block takes, with its example. short leaves out what every block has."""
+    import outline
+    rows = outline.reference(cat, [name]).split('\n')
+    rows = [x for x in rows if not x.startswith(('**Header', '**Every') if short else '**Header')]
+    out = '\n'.join(rows)[:1200].strip()
+    return out if '```' in out else out + '\n' + cat['kinds'][name]['example']
+
+
+def _how(text, lines):
+    """The rules of the blocks these lines stand in, two at most: the answer to the next question."""
+    from kitlib import page
+    cat, out, kind, at = page.catalog(), [], None, {}
+    for n, row in reversed(list(enumerate(text.split('\n'), 1))):       # a heading belongs to the @kind under it
+        m = re.match(r'@([\w-]+)', row.strip())
+        kind = m.group(1) if m else kind
+        at[n] = kind
+        kind = None if row.startswith('# ') else kind
+    seen = None
+    for n, row in enumerate(text.split('\n'), 1):                       # and the lines under it too
+        seen = at[n] if row.startswith('# ') else seen
+        at[n] = seen
+    for n in lines:
+        if at.get(n) in cat['kinds'] and at[n] not in out:
+            out.append(at[n])
+    return [_fields(cat, name, True) for name in out[:2]]
+
+
 def parts(a, kit):
     from kitlib import page
     cat = page.catalog()
@@ -52,11 +80,7 @@ def parts(a, kit):
         if a.json:
             print(json.dumps(dict(kinds[a.name], name=a.name), separators=(',', ':')))
         else:
-            import outline
-            fields = outline.reference(cat, [a.name]).split('\n')
-            print('\n'.join(x for x in fields if not x.startswith('**Header'))[:1200].strip())
-            if '```' not in '\n'.join(fields):
-                print(kinds[a.name]['example'])
+            print(_fields(cat, a.name))
         return 0
     if a.json:
         print(json.dumps(cat, separators=(',', ':')))
@@ -75,10 +99,11 @@ def _parse(a, kit, text):
     try:
         return page.parse(text)
     except page.PageError as e:
+        e.problems.sort(key=lambda p: p['line'])
         rows = ['%s: line %d: %s' % (Path(a.file).name, p['line'], p['msg']) for p in e.problems[:20]]
         if len(e.problems) > 20:
             rows.append('and %d more' % (len(e.problems) - 20))
-        raise kit.Stop('\n'.join(rows))
+        raise kit.Stop('\n'.join(rows + _how(text, [p['line'] for p in e.problems])))
 
 
 def _say(a, kit, problems, hints, **info):

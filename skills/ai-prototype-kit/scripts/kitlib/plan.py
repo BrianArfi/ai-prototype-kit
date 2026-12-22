@@ -34,6 +34,26 @@ def _group(item):
     return not item['detail'] and not item['more']
 
 
+_NAMED = re.compile(r'([^\W\d_]+)\s*([1-9]\d?)(?:\s*(?:\.\.|\u2013|-|\bto\b)\s*(?:\1\s*)?([1-9]\d?))?\s*$', re.I)
+
+
+def _infer(b):
+    """Without "from:" and "over:" the rows say it: "Week 1..Week 3" gives the weeks, dates give the first day."""
+    o = b['opts']
+    if 'from' in o or o.get('over'):
+        return
+    values = [i['detail'].strip() for i in b['items'] if not _group(i)]
+    named = [_NAMED.match(v) for v in values]
+    if values and all(named) and len({m.group(1).lower() for m in named}) == 1:
+        last = max(int(m.group(3) or m.group(2)) for m in named)
+        if last <= 24:
+            o['over'] = ' | '.join('%s %d' % (named[0].group(1), n + 1) for n in range(last))
+        return
+    spans = [_span(v) for v in values]
+    if values and all(spans):
+        o['from'] = min(s[0] for s in spans).isoformat()
+
+
 def _next(d, unit):
     if unit == 'month':
         return date(d.year + d.month // 12, d.month % 12 + 1, 1)
@@ -58,6 +78,7 @@ def _columns(b):
 
 
 def problems(b):
+    _infer(b)
     o, out = b['opts'], []
     over = cells(o.get('over', ''))
     if 'from' not in o and not over:
@@ -83,6 +104,7 @@ def problems(b):
 
 
 def render(ctx, b):
+    _infer(b)
     o = b['opts']
     today = now = None
     if _start(o):

@@ -2,7 +2,7 @@
  "deck-visuals": {
   "name": "deck-visuals",
   "version": "2.0.0",
-  "commit": "684ea5e8ed12a6d7e815f2e231d1a8e6078ee29a",
+  "commit": "a8dd458ba2d9dfd79c18136398d73e1663ca7f09",
   "uncommitted": false,
   "files": {
    "LICENSE": "1e30d0187a64186f356a8e0cc85ad195dddbf67c98ca3ae0263780fea2c4b280",
@@ -12,7 +12,7 @@
    "assets/icons.json": "bb2e15ee59e63578338301e34470fa774cd979518bc3ae102c2429032f0ef0fc",
    "assets/scenes.json": "228a02cd4c3666c11683bbdd055f05922e7c00f90277be606f9c8dac8f96e2ab",
    "scripts/chrome.py": "a22e5ebcd9c9814dbf3df46c2a5c53cd32e642c6bae2497a939e7318eb185b4e",
-   "scripts/deck.py": "8df656adfb3a41df30c5c1f311b1e8073419a11f8e89dd11dfd6d51a15308991",
+   "scripts/deck.py": "ec7ed7180137b576229c4d423e9118ea3320b22a9abb9e6591a4cf2704852a7e",
    "scripts/export.py": "6a3490795fbdbb5bd2554ebb66f4d5294ea832d5524cb6bbb5fe85724e8f43a7",
    "scripts/outline.py": "bc38ab0b79f808298e2f3f4f014e840b13a854df341b87272381b3c453cd2b26"
   }
