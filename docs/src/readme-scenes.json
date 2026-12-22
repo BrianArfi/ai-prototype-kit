@@ -1,0 +1,25 @@
+{"scenes": [
+ {"name": "hero", "html": "hero.html", "w": 1600, "h": 800, "seconds": 8, "gif": "../hero.gif",
+  "alt": "On the left, lines of the text file coffee-order.md appear: Menu, Customise, Checkout and Order status. On the right, the real phone prototype built from it goes through those four screens, with a click ring on the drink, Add to order and Pay."},
+ {"name": "todo", "template": "terminal", "still": "shots/todo.png",
+  "alt": "A terminal runs kit.py todo and lists one open comment from Dina on the Large button.",
+  "data": {"title": "The agent reads the comments as text", "lines": [{"cmd": "python kit.py todo"}, {"out": "coffee-order: 1 open, 0 done\n1 Screen: Customise | at <button> \"Large\" | Dina: Make Large the\ndefault. Most people pick it. (Sam: Agreed, and show the new price on the b…)\nnext: kit.py done N \"what changed\" (or reply N \"text\")"}]}},
+ {"name": "comments", "template": "tour", "gif": "../comments.gif",
+  "alt": "Dina pins a comment on the size choice of the prototype: Make Large the default. The agent runs kit.py todo and reads it as text. After the fix Large is the default, the button says $5.10 and the thread is marked done.",
+  "data": {"title": "Comment, read, fix", "each": 3, "shots": [
+   {"image": "shots/comment-open.png", "caption": "Dina pins a comment on the size choice"},
+   {"image": "shots/todo.png", "caption": "The agent runs kit.py todo"},
+   {"image": "shots/comment-done.png", "caption": "The screen is changed and the thread is done"}]}},
+ {"name": "kinds", "template": "tour", "gif": "../kinds.gif",
+  "alt": "Five real results one after the other: the coffee prototype in the typographic look and in the clay look, a decision page, a pilot proposal page, and the first slide of a deck.",
+  "data": {"title": "Mockups, pages and decks", "each": 2.2, "shots": [
+   {"image": "shots/look-typographic.png", "caption": "A mockup, typographic look"},
+   {"image": "shots/look-clay.png", "caption": "The same file, clay look"},
+   {"image": "shots/page-decision.png", "caption": "A page: a decision note"},
+   {"image": "shots/page-relay.png", "caption": "A page: a pilot proposal"},
+   {"image": "shots/deck.png", "caption": "A slide deck"}]}},
+ {"name": "social", "template": "social", "still": "../social.png",
+  "alt": "AI Prototype Kit: describe your screens in plain text, get a prototype people can click.",
+  "data": {"title": "AI Prototype Kit", "line": "Describe your screens in plain text. Get a prototype people can click.",
+           "repo": "github.com/BrianArfi/ai-prototype-kit", "image": "shots/look-typographic.png"}}
+]}
