@@ -107,6 +107,10 @@ def test_todo_reply_done_reopen(page):
     assert '1 open' in run(page.parent, 'todo')
 
 
+def test_nothing_to_read_is_exit_2(tmp_path):
+    assert 'open' in run(tmp_path, 'todo', code=2)
+
+
 @pytest.mark.parametrize('name', ['coffee.html', 'coffee.md'])
 def test_apply_changes_the_text_not_the_page(page, name):
     html = page.with_suffix('.html')

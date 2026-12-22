@@ -185,4 +185,5 @@ def main(argv, kit):
         return cmd_open(argv, kit)
     if argv[0] == 'apply':
         return cmd_apply(argv, kit)
-    return vendored.comments(remote(argv))
+    code = vendored.comments(remote(argv))
+    return 2 if code == 1 else code                      # there 1 is "cannot do it", which is 2 in kit.py

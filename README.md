@@ -50,9 +50,9 @@ list:
 
 <!-- install:start -->
 ```text
-Claude Code        claude plugin install ai-prototype-kit --marketplace BrianArfi/ai-prototype-kit
-Codex, Cursor and 40+ agents      npx skills add BrianArfi/ai-prototype-kit
-claude.ai          download ai-prototype-kit.zip from the latest release and upload it at claude.ai/customize/skills
+Claude Code                   claude plugin install ai-prototype-kit --marketplace BrianArfi/ai-prototype-kit
+Codex, Cursor and 40+ agents  npx skills add BrianArfi/ai-prototype-kit
+claude.ai                     download ai-prototype-kit.zip from https://github.com/BrianArfi/ai-prototype-kit/releases/latest and upload it at claude.ai/customize/skills
 ```
 <!-- install:end -->
 
