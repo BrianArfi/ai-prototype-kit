@@ -50,6 +50,7 @@ def test_target_forms(spec, kind):
 
 
 @pytest.mark.parametrize('bad,says', [('buton: x', 'Did you mean "button"'), ('- row', 'needs a component'),
+                                      ('input: Name', 'Did you mean "field"'), ('dropdown: A | B', 'Did you mean "select"'),
                                       ('text: a | colour=red', 'no "colour="'), ('button: x -> http://a.b', 'URL'),
                                       ('just words', 'not a component line')])
 def test_errors_carry_the_line(bad, says):
@@ -134,7 +135,10 @@ def test_an_error_brings_the_fields_of_its_component(tmp_path):
     (tmp_path / 'a.md').write_text('# A\nchart: Sales\nstepz: 1\ntext: x | colour=red\n', encoding='utf-8')
     r = kit('build', 'a.md', '--no-check', cwd=tmp_path)
     assert r.returncode == 2 and 'chart: Loaves sold | unit=loaves' in r.stderr and 'Did you mean' in r.stderr
-    assert r.stderr.count('Example:') == 2
+    assert r.stderr.count('Example:') == 3
+    (tmp_path / 'b.md').write_text('# A\ninput: Name\n', encoding='utf-8')
+    said = kit('build', 'b.md', '--no-check', cwd=tmp_path).stderr
+    assert 'Did you mean "field"?' in said and '\nfield: ' in said and 'Example:' in said
 
 
 def browser_or_skip():

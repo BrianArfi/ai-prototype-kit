@@ -50,6 +50,7 @@ def _fields(cat, name, short=False):
 
 def _how(text, lines):
     """The rules of the blocks these lines stand in, two at most: the answer to the next question."""
+    import outline
     from kitlib import page
     cat, out, kind, at = page.catalog(), [], None, {}
     for n, row in reversed(list(enumerate(text.split('\n'), 1))):       # a heading belongs to the @kind under it
@@ -62,8 +63,9 @@ def _how(text, lines):
         seen = at[n] if row.startswith('# ') else seen
         at[n] = seen
     for n in lines:
-        if at.get(n) in cat['kinds'] and at[n] not in out:
-            out.append(at[n])
+        name = at.get(n) and (at[n] if at[n] in cat['kinds'] else outline.meant(at[n], cat['kinds']))
+        if name and name not in out:
+            out.append(name)
     return [_fields(cat, name, True) for name in out[:2]]
 
 
@@ -73,10 +75,10 @@ def parts(a, kit):
     kinds = cat['kinds']
     if a.name:
         if a.name not in kinds:
-            import difflib
-            near = difflib.get_close_matches(a.name, list(kinds), 1)
+            import outline
+            other = outline.meant(a.name, kinds)
             raise kit.Stop('there is no block "%s".%s List: %s parts page' % (
-                a.name, ' Did you mean "%s"?' % near[0] if near else '', kit.ME))
+                a.name, ' Did you mean "%s"?' % other if other else '', kit.ME))
         if a.json:
             print(json.dumps(dict(kinds[a.name], name=a.name), separators=(',', ':')))
         else:

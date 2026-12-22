@@ -289,7 +289,8 @@ def parse(text):
                 screen['device'] = rest
                 continue
             if kind not in comps or comps[kind].get('block'):
-                bad('there is no component "%s".%s' % (kind, _near(kind, comps) or ' See: kit.py parts mockup'), n)
+                other = outline.meant(kind, comps)
+                bad('there is no component "%s".%s' % (kind, ' Did you mean "%s"?' % other if other else ' See: kit.py parts mockup'), n)
                 comp = None
                 continue
             spec = comps[kind]

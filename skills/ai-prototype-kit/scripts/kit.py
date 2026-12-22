@@ -55,15 +55,18 @@ def parsed(path):
 
 
 def how(text, problems):
-    """The fields of the components these problems are about, two at most: the answer to the next question."""
+    """The fields of the components these problems are about, three at most: the answer to the next question."""
+    import outline
     comps, rows, out = catalog()['components'], text.split('\n'), []
     for p in problems:
         n = p.startswith('line ') and int(p[5:].split(':')[0])
         kind = next((r.split(':')[0].strip() for r in reversed(rows[:n or 0])
                      if not r.lstrip().startswith(('- ', '+ ', '>'))), '')
+        if 'no component' in p:
+            kind = outline.meant(kind, comps)
         if kind in comps and kind not in out:
             out.append(kind)
-    return ['%s: %s. Example:\n%s' % (k, comps[k]['fields'], comps[k]['example']) for k in out[:2]]
+    return ['%s: %s. Example:\n%s' % (k, comps[k]['fields'], comps[k]['example']) for k in out[:3]]
 
 
 def report(problems, as_json, show_all=False, **extra):
@@ -184,10 +187,10 @@ def cmd_parts(a):
     comps = cat['components']
     if a.name:
         if a.name not in comps:
-            import difflib
-            near = difflib.get_close_matches(a.name, list(comps), 1)
+            import outline
+            other = outline.meant(a.name, comps)
             raise Stop('there is no component "%s".%s List: %s parts mockup' % (
-                a.name, ' Did you mean "%s"?' % near[0] if near else '', ME))
+                a.name, ' Did you mean "%s"?' % other if other else '', ME))
         c = comps[a.name]
         if a.json:
             print(json.dumps(dict(c, name=a.name), separators=(',', ':')))

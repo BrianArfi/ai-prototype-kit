@@ -12,7 +12,6 @@ Exit codes: 0 done, 1 check found problems, 2 bad input, 3 no browser for check.
 """
 import argparse
 import base64
-import difflib
 import json
 import re
 import sys
@@ -249,7 +248,7 @@ def how(doc, bad, cat):
                  next((b for b in reversed(doc['blocks']) if b['line'] <= n), None)) if m else None
         kind = block and block['kind']
         if kind and kind not in cat['kinds']:
-            kind = (difflib.get_close_matches(kind, list(cat['kinds']), 1) or [None])[0]
+            kind = outline.meant(kind, cat['kinds'])
         if kind and kind not in names:
             names.append(kind)
     rows = outline.reference(cat, names[:2]).split('\n') if names else []
@@ -565,7 +564,8 @@ def scenes(a):
         return 0
     unknown = [n for n in a.names if n not in cat['kinds']]
     if unknown:
-        raise Problem('no scene "%s".%s Run: deck.py scenes' % (unknown[0], outline._near(unknown[0], cat['kinds'])))
+        other = outline.meant(unknown[0], cat['kinds'])
+        raise Problem('no scene "%s".%s Run: deck.py scenes' % (unknown[0], ' Did you mean "%s"?' % other if other else ''))
     print(outline.reference(cat, a.names))
     return 0
 

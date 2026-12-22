@@ -102,6 +102,13 @@ def test_validate_names_the_line_and_the_fix():
     assert outline.validate(good, CATALOG) == []
 
 
+def test_another_word_for_a_kind_leads_to_it():
+    kinds = {'bars': {'also': ['chart']}, 'points': {'also': ['cards', 'two-columns']}}
+    assert [outline.meant(w, kinds) for w in ('cards', 'Two_Columns', 'chart', 'point', 'zzz')] == ['points', 'points', 'bars', 'points', '']
+    out = outline.validate(outline.parse('# A\n@cards\n- a'), {'kinds': kinds})
+    assert out == ['slide 1 (line 1): there is no @cards. Did you mean "points"?']
+
+
 def test_reference_is_generated():
     page = outline.reference(CATALOG)
     assert '### @loop' in page and '(required)' in page and '3 to 6' in page

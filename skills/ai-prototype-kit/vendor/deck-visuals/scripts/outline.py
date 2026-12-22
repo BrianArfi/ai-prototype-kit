@@ -283,6 +283,13 @@ def _near(word, options):
     return ' Did you mean "%s"?' % hit[0] if hit else ''
 
 
+def meant(word, kinds):
+    """The kind behind a name that is not one: another word for it ("also" in the catalog), else a near spelling."""
+    low = word.lower().replace('_', '-')
+    hit = [k for k, spec in kinds.items() if low in spec.get('also', ())] or difflib.get_close_matches(low, list(kinds), 1, 0.6)
+    return hit[0] if hit else ''
+
+
 def _allowed(spec, common, field):
     return dict(common.get(field) or {}, **(spec.get(field) or {}))
 
@@ -335,7 +342,8 @@ def validate(doc, catalog, default_kind=None, noun='slide'):
             out.append('%s: no @kind line. Pick one from the reference' % where)
             continue
         if kind not in kinds:
-            out.append('%s: there is no @%s.%s' % (where, kind, _near(kind, kinds) or ' Known: ' + ', '.join(sorted(kinds))))
+            other = meant(kind, kinds)
+            out.append('%s: there is no @%s.%s' % (where, kind, ' Did you mean "%s"?' % other if other else ' Known: ' + ', '.join(sorted(kinds))))
             continue
         spec = kinds[kind]
         opts, attrs = _allowed(spec, common, 'opts'), _allowed(spec, common, 'attrs')

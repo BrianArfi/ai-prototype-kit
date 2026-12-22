@@ -11,6 +11,7 @@ The agent no longer writes HTML by hand. It writes a short text file, and `kit.p
 - Three kinds of text file: `type: mockup` (screens to click through), `type: page` (something to read, with nine starting presets) and slide decks. `kit.py new`, `build`, `check`, `unpack`, `parts`.
 - `build` checks the result in the installed Chrome or Edge, lists what is wrong by line and draws one picture of all screens.
 - Nothing you write can vanish. A word, tab, colour or condition that would never be on the screen is named with its line, and with what to write instead.
+- A name from another tool gets the right one as the suggestion, with its fields: `input:` leads to `field`, `@points` to `cards`.
 - An attribute is read wherever it is clear: `placeholder=Your full name` needs no quotes, and `tag=` may stand before or after the words.
 - A built file works offline and carries its own text file, so `unpack` gets the text back.
 - 17 looks for mockups and pages, and 6 for decks. `kit.py styles --open` shows the 17 on one page.
