@@ -6,6 +6,8 @@ from . import render, widgets
 
 # Words of the starter text. A line that still has one of them is not finished.
 STARTER_WORDS = ('Your app', 'First thing', 'Second thing', 'Do the main thing', 'Lorem ipsum', 'TODO')
+QUESTIONS = ('field', 'select', 'search', 'chips', 'toggle', 'check', 'radio', 'slider', 'stepper', 'rating', 'code',
+             'calendar')
 _NET = re.compile(r'''(?:\bsrc|\bhref)\s*=\s*["']?\s*(?:https?:|//)|url\(\s*["']?\s*(?:https?:|//)|@import\b|'''
                   r'''\bfetch\s*\(|XMLHttpRequest|WebSocket\s*\(|EventSource\s*\(|sendBeacon|\bimport\s*\(''', re.I)
 
@@ -53,6 +55,18 @@ def static(doc, source):
                         add(it['line'], 'nav "%s" does nothing. Add "-> screen"' % it['text'])
             if c['kind'] in ('html', 'script') and _NET.search(c['code']):
                 add(c['line'], 'this block loads from the network. Put the content in the file')
+
+    device = doc['meta'].get('device', 'phone')
+    for s in doc['screens']:
+        if (s['device'] or device) != 'kiosk':
+            continue
+        asked, last = [], None
+        for c in s['comps']:
+            if c['kind'] in QUESTIONS and c['kind'] != last:     # a run of one kind is one question
+                asked.append(c)
+            last = c['kind']
+        if len(asked) > 1:
+            add(asked[1]['line'], 'a kiosk screen asks one question. Move this %s to its own screen' % asked[1]['kind'])
 
     # which screens can be reached from the first one
     seen, todo = set(), [order[0]]

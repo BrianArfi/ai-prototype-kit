@@ -61,7 +61,7 @@ code{font-family:var(--mono);font-size:.92em}
 .desktop .screen.has-nav.on{display:grid;grid-template:"nav bar" auto "nav body" 1fr "nav dock" auto / 224px minmax(0,1fr)}
 .desktop .nav{flex-direction:column;justify-content:flex-start;border-top:0;border-right:var(--stroke);padding:24px 12px;gap:4px}
 .desktop .navbtn{flex:none;flex-direction:row;justify-content:flex-start;gap:12px;height:48px;padding:0 12px;font-size:14px}
-.desktop .bar,.desktop .body,.desktop .dock{padding-left:max(32px,calc((100% - 760px)/2));padding-right:max(32px,calc((100% - 760px)/2))}
+.desktop .bar,.desktop .body,.desktop .dock{padding-left:max(32px,calc((100% - 1080px)/2));padding-right:max(32px,calc((100% - 1080px)/2))}
 .desktop .bar{padding-top:32px}
 
 /* components */
@@ -324,6 +324,48 @@ body.sheet{overflow:visible}
 .sheet #map header{margin-bottom:32px}
 .sheet #map .grid{gap:40px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ---------- desktop: a wide page, buttons as wide as their words, a form that stays readable */
+.desktop .btn{width:auto;min-width:144px;min-height:48px;padding:8px 24px;align-self:flex-start}
+.desktop .c-buttons{flex-wrap:wrap}
+.desktop .c-buttons .btn{flex:none}
+.desktop .dock{flex-direction:row;flex-wrap:wrap;align-items:center;padding-top:16px;padding-bottom:16px}
+.desktop .body>:is(.c-field,.c-select,.c-search,.c-slider,.c-stepper,.c-code,.c-calendar){max-width:480px;width:100%}
+.desktop .body>:is(.c-toggle,.c-check,.c-radio,.c-steps,.c-receipt){max-width:640px;width:100%}
+.desktop .body>.c-chips{flex-wrap:wrap}
+.desktop #toast{left:auto;right:32px;bottom:32px;max-width:400px}
+
+/* ---------- tablet: larger touch areas; cards, fields and tiles side by side */
+.tablet .bar,.tablet .body,.tablet .dock{padding-left:40px;padding-right:40px}
+.tablet .body{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:max-content;align-content:start;column-gap:16px}
+.tablet .body>*{grid-column:1/-1;min-width:0}
+.tablet .body>.c-card:has(+.c-card),.tablet .body>.c-card+.c-card,
+.tablet .body>.c-field:has(+.c-field),.tablet .body>.c-field+.c-field{grid-column:auto}
+.tablet .body>.c-footer{align-self:end}
+.tablet .gtiles{grid-template-columns:repeat(3,minmax(0,1fr))}
+.tablet .gtiles.n3{grid-template-columns:repeat(4,minmax(0,1fr))}
+.tablet .btn,.tablet .input{min-height:64px}
+.tablet .row{min-height:80px}
+.tablet .chip{height:48px;min-width:80px}
+.tablet .navbtn{height:72px}
+.tablet .dock{flex-direction:row;justify-content:flex-end}
+.tablet .dock>*{flex:1;max-width:360px}
+
+/* ---------- kiosk: read at arm's length. zoom makes every size of every style 1.5 times larger,
+   on a layout 480 wide; on top of that the buttons grow and stack, one under the other. */
+.kiosk .screen,.kiosk .overlay,.kiosk #toast{zoom:1.5}
+.kiosk .body{padding:16px 32px 32px;gap:32px;justify-content:safe center}
+.kiosk .bar{padding:16px 32px}
+.kiosk .dock{padding:24px 32px 32px;gap:16px}
+.kiosk .btn{min-height:80px;font-size:22px}
+.kiosk .btn.text{min-height:56px;font-size:18px}
+.kiosk .c-buttons{flex-direction:column;gap:16px}
+.kiosk .c-buttons .btn{flex:none}
+.kiosk .input{min-height:72px;font-size:22px}
+.kiosk .input input,.kiosk .input select{height:70px}
+.kiosk .row{min-height:88px}
+.kiosk .chip{height:64px;min-width:96px;font-size:18px}
+.kiosk .c-chips{flex-wrap:wrap}
 
 /* ---------- controls a person sets */
 .c-slider,.c-stepper,.c-rating,.c-code,.c-calendar,.c-map,.c-receipt{width:100%}
