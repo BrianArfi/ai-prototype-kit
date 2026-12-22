@@ -149,7 +149,7 @@ def test_unpack_and_same_output(tmp_path):
 
 def html_of(tmp_path, body, head=''):
     src = tmp_path / 'p.md'
-    src.write_text('---\ntype: page\n%s---\n%s' % (head, body), encoding='utf-8', newline='\n')
+    src.write_bytes(('---\ntype: page\n%s---\n%s' % (head, body)).encode('utf-8'))
     r = subprocess.run([sys.executable, str(SKILL / 'scripts' / 'kit.py'), 'build', str(src), '--no-check'],
                        capture_output=True, text=True, encoding='utf-8')
     out = tmp_path / 'p.html'
