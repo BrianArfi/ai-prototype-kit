@@ -66,6 +66,16 @@ def _attrs(cell):
     return out if out and not cell[end:].strip() else None
 
 
+def _quoted(cell):
+    """The cell or line with quotes round every value that has a space: the form that is read as meant."""
+    out = []
+    for part in re.split(r'\s+(?=[A-Za-z][\w-]*=)', cell.strip()):
+        key, eq, v = part.partition('=')
+        v = v.strip().strip('"\'')
+        out.append('%s="%s"' % (key, v.replace('"', '\\"')) if eq and (re.search(r'\s', v) or not v) else part)
+    return ' '.join(out)
+
+
 def _cells(text):
     """Split on | but not on \\| and not inside `code` or a quoted value."""
     out, cur, code, quote, i = [], '', False, False, 0
@@ -98,8 +108,11 @@ def _item(text, line):
             break
         attrs = dict(found, **attrs)
         cells.pop()
-    return {'text': cells[0], 'detail': cells[1] if len(cells) > 1 else '', 'more': cells[2:],
+    item = {'text': cells[0], 'detail': cells[1] if len(cells) > 1 else '', 'more': cells[2:],
             'attrs': attrs, 'kids': [], 'line': line}
+    if any(re.match(r'[A-Za-z][\w-]*=', c) for c in cells[1:]):
+        item['raw'] = text               # a cell that looks like an attribute: validate() may quote the line
+    return item
 
 
 def _value(v):
@@ -189,11 +202,15 @@ def parse(text):
             if rest.strip():
                 found = _attrs(rest.strip())
                 if found is None:
-                    raise OutlineError('line %d: after @%s only key=value pairs, or put them on their own lines as "key: value"' % (n, name))
+                    raise OutlineError('line %d: after @%s only key=value pairs, a value with a space in quotes. Write: @%s %s' % (
+                        n, name, name, _quoted(rest) if re.match(r'\s*[A-Za-z][\w-]*=', rest) else 'key="value"'))
                 block['opts'].update(found)
             continue
         m = _IMAGE.match(line)
         if m:
+            if _attrs(m.group(3)) is None and re.match(r'\s*[A-Za-z][\w-]*=', m.group(3)):
+                raise OutlineError('line %d: a value with a space needs quotes. Write: %s' % (
+                    n, line.replace(m.group(3).strip(), _quoted(m.group(3)))))
             block['images'].append({'alt': m.group(1), 'src': m.group(2), 'attrs': _attrs(m.group(3)) or {}, 'line': n})
             continue
         m = _KEY.match(line)
@@ -260,7 +277,15 @@ def validate(doc, catalog, default_kind=None, noun='slide'):
                 out.append('%s: @%s wants %s "%s" lines (%s), it has %d' % (
                     where, kind, lo if lo == hi else '%d to %d' % (lo, hi), mark, what, have))
             for item in b[field]:
-                for it in [item] + item['kids']:
+                for it in _walk(item):
+                    for cell in [it['detail']] + it['more']:
+                        m = re.match(r'([A-Za-z][\w-]*)=', cell)
+                        if m and (m.group(1) in attrs or difflib.get_close_matches(m.group(1), list(attrs), 1, .6)):
+                            fixed = _quoted(cell)
+                            if m.group(1) not in attrs:
+                                fixed = difflib.get_close_matches(m.group(1), list(attrs), 1, .6)[0] + fixed[len(m.group(1)):]
+                            out.append('line %d: "%s" is read as plain text: a value with a space needs quotes. Write: %s %s' % (
+                                it['line'], cell, mark, it['raw'].replace(cell, fixed)))
                     for k in it['attrs']:
                         if k not in attrs:
                             out.append('line %d: @%s items have no "%s=".%s' % (
@@ -274,6 +299,12 @@ def validate(doc, catalog, default_kind=None, noun='slide'):
             elif not b['opts'].get(k):
                 out.append('%s: @%s needs "%s: ..." (%s)' % (where, kind, k, opts.get(k, '')))
     return out
+
+
+def _walk(item):
+    yield item
+    for kid in item['kids']:
+        yield from _walk(kid)
 
 
 def reference(catalog, only=None):
