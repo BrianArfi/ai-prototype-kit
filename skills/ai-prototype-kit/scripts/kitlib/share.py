@@ -91,8 +91,8 @@ def published(start, slug, named):
             its = slugify(page.get('slug') or page['name'])
             hit = slug == its if slug else named in (its, page['name'])
             if not hit and not slug and named and page.get('source'):
-                hit = os.path.splitext(str(Path(named).resolve()))[0].lower() == \
-                    os.path.splitext(str((folder / page['source']).resolve()))[0].lower()
+                hit = os.path.splitext(os.path.realpath(named))[0].lower() == \
+                    os.path.splitext(os.path.realpath(folder / page['source']))[0].lower()
             if hit:
                 return 'https://%s.pages.dev' % cfg['project'], its
     except (OSError, ValueError, KeyError, TypeError, AttributeError):
