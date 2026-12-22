@@ -54,9 +54,14 @@ def static(doc, source):
             if c['kind'] == 'bar' and c['attrs'].get('icon') and not c['go']:
                 add(c['line'], 'the bar icon does nothing. Add "-> target" or "-> off"')
             if c['kind'] == 'nav':
-                for it in c['items'] + c['rows']:
-                    if not it['go'] and not it['on']:
-                        add(it['line'], 'nav "%s" does nothing. Add "-> screen"' % it['text'])
+                tabs = c['items'] + c['rows']
+                dead = [it for it in tabs if not it['go'] and not it['on']]
+                if dead:
+                    line = ' | '.join(it['text'] + ('*' if it['on'] else ' -> %s' % (
+                        it['go']['raw'] if it['go'] else 'SCREEN')) for it in tabs)
+                    add(dead[0]['line'], 'nav: %s %s nowhere. Every tab has its own target: "nav: %s". '
+                        'SCREEN is a screen name, or off' % (' and '.join('"%s"' % it['text'] for it in dead),
+                                                             'goes' if len(dead) == 1 else 'go', line))
             if c['kind'] in ('html', 'script') and _NET.search(c['code']):
                 add(c['line'], 'this block loads from the network. Put the content in the file')
 

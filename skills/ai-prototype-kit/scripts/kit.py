@@ -102,8 +102,12 @@ def cmd_build(a):
             'screens': len(doc['screens'])}
     if note:
         info['note'] = note
+    if doc['linked']:
+        info['linked_by_name'] = doc['linked']
     if not a.json:
         print('built %s (%d screens, %d KB)' % (out.resolve(), len(doc['screens']), (out.stat().st_size + 512) // 1024))
+        if doc['linked']:
+            print('linked by name: ' + ', '.join(doc['linked']))
         if sheet:
             print('sheet %s' % sheet.resolve())
         if note:

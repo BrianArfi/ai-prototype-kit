@@ -131,8 +131,27 @@ def _check_attrs(it, allowed, kind, bad):
             bad('@%s has no "%s=".%s' % (kind, k, _near(k, allowed) or ' Known: ' + (', '.join(allowed) or 'none')), it['line'])
 
 
+def _link_by_name(screens, blocks):
+    """A tab or a button without a target opens the screen that carries its words, when exactly one does.
+    -> ['nav "Handover" -> Start handover', ...]"""
+    out = []
+    for s in blocks:
+        for c in s['comps']:
+            pieces = {'nav': c['items'] + c['rows'], 'buttons': c['items'], 'button': [c]}.get(c['kind'], [])
+            for it in pieces:
+                word = slug(it['text'])
+                if it['go'] or it.get('on') or 'off' in it['flags'] or not word:
+                    continue
+                hits = [x for x in screens if x['id'] == word] or \
+                       [x for x in screens if '-%s-' % word in '-%s-' % x['id']]
+                if len(hits) == 1 and hits[0] is not s:
+                    it['go'] = target(hits[0]['name'], it['line'])
+                    out.append('%s "%s" -> %s' % (c['kind'], it['text'], hits[0]['name']))
+    return out
+
+
 def parse(text):
-    """-> {'meta': {...}, 'screens': [...], 'overlays': [...]}. Raises ScreenError with line numbers."""
+    """-> {'meta': {...}, 'screens': [...], 'overlays': [...], 'linked': [...]}. Raises ScreenError with line numbers."""
     cat = catalog()
     comps = cat['components']
     lines = text.lstrip('\ufeff').replace('\r\n', '\n').replace('\r', '\n').split('\n')
@@ -212,8 +231,9 @@ def parse(text):
                     continue
                 spec = comps[comp['kind']]
                 row = item(line[1:].strip(), n, spec.get('row_flags', ()))
-                if comp['kind'] in ('nav', 'radio'):
+                if comp['kind'] in ('nav', 'radio', 'steps'):
                     _starred(row)
+                    row['on'] = row['on'] or 'now' in row['flags']
                 allowed = spec.get('row_attrs') or (['icon', 'when'] if comp['kind'] == 'nav' else [])
                 _check_attrs(row, allowed, comp['kind'], bad)
                 comp['rows'].append(row)
@@ -260,6 +280,7 @@ def parse(text):
             screen['comps'].append(comp)
         except ValueError as e:
             bad(str(e), n)
+    linked = _link_by_name(screens, screens + overlays)
     for s in screens + overlays:
         for c in s['comps']:
             rule = getattr(widgets, 'rule_' + c['kind'], None)
@@ -276,4 +297,4 @@ def parse(text):
         bad('header: accent is a hex colour such as #2457c5', 1)
     if problems:
         raise ScreenError(problems)
-    return {'meta': meta, 'screens': screens, 'overlays': overlays}
+    return {'meta': meta, 'screens': screens, 'overlays': overlays, 'linked': linked}

@@ -269,13 +269,25 @@ def c_stats(c, ctx):
     return '<div%s>%s<div class="stats">%s</div></div>' % (common(c, 'c c-stats'), label(c['text']), out)
 
 
+_SHARE = r'(\d+(?:\.\d+)?)\s*(?:%|(?:of|/)\s*(\d+(?:\.\d+)?))'
+
+
+def share_of(c):
+    """How full a progress line is: '60%', '60', '2 of 4', or the same inside its label. -> (percent, text) or None"""
+    value = c['detail'].strip()
+    if re.match(r'^\d+(\.\d+)?$', value):          # a bare number is a percentage
+        value += '%'
+    m = re.match(_SHARE, value) or (not value and re.search(_SHARE, c['text']))
+    if not m:
+        return None
+    total = float(m.group(2) or 100)
+    return (100 * float(m.group(1)) / total if total else 0), value
+
+
 def c_progress(c, ctx):
-    a, value = c['attrs'], c['detail']
-    pct, shown, count = 0, value, ''
-    m = re.match(r'^\s*(\d+(?:\.\d+)?)\s*(?:%|(?:of|/)\s*(\d+(?:\.\d+)?))\s*$', value)
-    if m:
-        total = float(m.group(2) or 100)
-        pct = 100 * float(m.group(1)) / total if total else 0
+    a = c['attrs']
+    pct, shown = share_of(c) or (0, c['detail'])
+    count = ''
     if a.get('count'):
         keys = [k for k in a['count'].split(',') if k]
         count, shown, pct = ' data-count="%s"' % esc(','.join(keys)), '0 of %d' % len(keys), 0

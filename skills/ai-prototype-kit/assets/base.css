@@ -251,6 +251,7 @@ input::placeholder,textarea::placeholder{color:var(--muted)}
 .step.done i{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .step.now{color:var(--ink);font-weight:700}
 .step.now i{border:2px solid var(--accent);color:var(--ink)}
+.step small{display:block;font:400 14px/1.3 var(--body);color:var(--muted)}
 .event{display:flex;gap:16px;align-items:flex-start;position:relative;padding-bottom:24px;min-height:56px;text-align:left;width:100%}
 .event:last-child{padding-bottom:0;min-height:44px}
 .event>i{width:16px;height:16px;flex:none;margin-top:3px;border-radius:50%;border:2px solid var(--line);background:var(--bg);position:relative;z-index:1}

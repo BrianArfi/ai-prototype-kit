@@ -58,6 +58,42 @@ def test_errors_carry_the_line(bad, says):
     assert 'line 2' in str(e.value) and says in str(e.value)
 
 
+def test_a_tab_or_button_finds_the_screen_with_its_words():
+    text = '''# Start handover
+nav: Handover | Summary*
+button: Summary
+button: Print
+# Daily summary
+buttons: Start handover | Later | Print -> off
+'''
+    doc = screens.parse(text)
+    home, last = doc['screens']
+    assert home['comps'][0]['items'][0]['go'] is None          # "Handover" is the screen it stands on
+    assert home['comps'][1]['go']['to'] == 'daily-summary'
+    assert last['comps'][0]['items'][0]['go']['to'] == 'start-handover'
+    assert doc['linked'] == ['button "Summary" -> Daily summary', 'buttons "Start handover" -> Start handover']
+    msgs = [p['msg'] for p in check.static(doc, text)]
+    assert any('"Handover" goes nowhere' in m and '"nav: Handover -> SCREEN | Summary*"' in m for m in msgs)
+    assert sum('does nothing' in m for m in msgs) == 2         # Print and Later: no screen has those words
+    two = screens.parse('# Home\nnav: Home* | Order\n# Order list\nbutton: Home\n# Order done\ntext: a')
+    assert two['linked'] == ['button "Home" -> Home']          # two screens have the word: no guess
+
+
+def test_steps_take_rows_and_progress_reads_plain_numbers(tmp_path):
+    doc = screens.parse('# A\nsteps:\n- Recorded | 90 s\n- Checked* | 3 issues\n- Sent\n'
+                        'progress: 1 of 4 confirmed\nprogress: Upload | 33\nprogress: Done | 60%\n')
+    html = render.page(doc, '', tmp_path)[0]
+    assert re.findall(r'class="step (\w+)', html) == ['done', 'now', 'next']
+    assert '<small>90 s</small>' in html
+    assert re.findall(r'class="track"><i style="width:(\d+)%', html) == ['25', '33', '60']
+    assert '<b>33%</b>' in html
+    assert screens.parse('# A\nsteps:\n- One\n- Two | now')['screens'][0]['comps'][0]['rows'][1]['on']
+    for bad, says in (('steps: One', 'steps needs 2 to 5'), ('progress: Nearly | soon', 'progress needs how far')):
+        with pytest.raises(screens.ScreenError) as e:
+            screens.parse('# A\n' + bad)
+        assert says in str(e.value)
+
+
 def test_every_catalog_example_parses_and_draws(tmp_path):
     cat = catalog()
     for name, spec in cat['components'].items():

@@ -57,7 +57,7 @@ field: Message | | placeholder="What do you need?" | multiline
 button: Send -> back
 ```
 
-Targets: a screen, `back`, `next`, `sheet:Name`, `dialog:Name`, `toast:Text`, `off`. `-> done set ok=1` remembers something, `when=ok` on a button shows it only then.
+Targets: a screen, `back`, `next`, `sheet:Name`, `dialog:Name`, `toast:Text`, `off`. A tab or button that carries a screen's words opens it without one. `-> done set ok=1` remembers something, `when=ok` on a button shows it only then.
 Devices: phone, tablet, desktop, kiosk.
 Components: bar nav tabs heading text card list grid table stats chart progress steps timeline button buttons field select search chips toggle check radio slider stepper rating code calendar people chat voice map image banner empty receipt divider cols footer. `*` marks the chosen one. Fields of one: `KIT parts mockup NAME`.
 

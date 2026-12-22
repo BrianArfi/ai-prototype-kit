@@ -166,23 +166,30 @@ def c_chart(c, ctx):
     return _block(c, 'chart', head + body)
 
 
-# ---------- steps, timeline, empty, footer, cols
+# ---------- progress, steps, timeline, empty, footer, cols
+
+def rule_progress(c, bad):
+    if not c['attrs'].get('count') and not R.share_of(c):
+        bad('progress needs how far it is: "progress: Confirmed | 60%", "| 2 of 4", or count=a,b,c for keys', c['line'])
+
 
 def rule_steps(c, bad):
-    if not 2 <= len(c['items']) <= 5:
+    if not 2 <= len(c['items'] + c['rows']) <= 5:
         bad('steps needs 2 to 5 labels, * on the current one: "steps: Address | Time* | Pay"', c['line'])
 
 
 def c_steps(c, ctx):
-    now = next((i for i, it in enumerate(c['items']) if it['on']), 0)
+    steps = c['items'] + c['rows']
+    now = next((i for i, it in enumerate(steps) if it['on']), 0)
     out = ''
-    for i, it in enumerate(c['items']):
+    for i, it in enumerate(steps):
+        small = '<small>%s</small>' % R.inline(it['detail']) if it['detail'] else ''
         state = 'done' if i < now else 'now' if i == now else 'next'
         go = R.go_attrs(it['go'])
         name = 'button' if go else 'div'
-        out += '<%s%s class="step %s%s" data-line="%d"%s><i>%s</i><span>%s</span></%s>' % (
+        out += '<%s%s class="step %s%s" data-line="%d"%s><i>%s</i><span>%s%s</span></%s>' % (
             name, ' type="button"' if go else '', state, ' tap' if go else '', it['line'], go,
-            R.icon('check') if state == 'done' else i + 1, R.inline(it['text']), name)
+            R.icon('check') if state == 'done' else i + 1, R.inline(it['text']), small, name)
     return _block(c, 'steps', out)
 
 
