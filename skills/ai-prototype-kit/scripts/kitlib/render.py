@@ -7,7 +7,7 @@ import mimetypes
 import re
 from pathlib import Path
 
-from . import ASSETS, __version__
+from . import ASSETS, __version__, widgets
 
 _ICONS = None
 NAV_ICONS = {'home': 'house', 'today': 'house', 'inbox': 'inbox', 'issues': 'list-todo', 'tasks': 'list-todo',
@@ -283,22 +283,22 @@ def c_divider(c, ctx):
     return '<div%s><span>%s</span></div>' % (common(c, 'c c-divider'), inline(c['text']))
 
 
+def picture(src, alt, line, ctx):
+    """A picture file from next to the text, stored in the page."""
+    path = (ctx['base'] / src).resolve()
+    if re.match(r'^[a-z]+://', src, re.I):
+        ctx['problems'].append('line %d: the image comes from the network. Save the file next to the text' % line)
+    elif not path.is_file():
+        ctx['problems'].append('line %d: image "%s" is not there. Fix the path or leave it empty' % (line, src))
+    else:
+        mime = mimetypes.guess_type(path.name)[0] or 'application/octet-stream'
+        return '<img alt="%s" src="data:%s;base64,%s">' % (esc(alt), mime, base64.b64encode(path.read_bytes()).decode())
+    return icon('image', 'ic big')
+
+
 def c_image(c, ctx):
     src, caption = c['text'], c['detail']
-    if src:
-        path = (ctx['base'] / src).resolve()
-        if re.match(r'^[a-z]+://', src, re.I):
-            ctx['problems'].append('line %d: the image comes from the network. Save the file next to the text' % c['line'])
-            box = icon('image', 'ic big')
-        elif not path.is_file():
-            ctx['problems'].append('line %d: image "%s" is not there. Fix the path or leave it empty' % (c['line'], src))
-            box = icon('image', 'ic big')
-        else:
-            mime = mimetypes.guess_type(path.name)[0] or 'application/octet-stream'
-            box = '<img alt="%s" src="data:%s;base64,%s">' % (
-                esc(caption), mime, base64.b64encode(path.read_bytes()).decode())
-    else:
-        box = icon(c['attrs'].get('icon', 'image'), 'ic big')
+    box = picture(src, caption, c['line'], ctx) if src else icon(c['attrs'].get('icon', 'image'), 'ic big')
     cap = '<figcaption>%s</figcaption>' % inline(caption) if caption else ''
     return '<figure%s><div class="frame">%s</div>%s</figure>' % (common(c, 'c c-image'), box, cap)
 
@@ -349,11 +349,18 @@ def screen_body(s, ctx):
             bottom = nav(c)
         else:
             comps.append(c)
-    cut = len(comps)
-    while cut and comps[cut - 1]['kind'] in ('button', 'buttons', 'script'):
+    cut, inside = len(comps), False
+    for c in comps:
+        if c['kind'] == 'cols' and c['text'] != 'next':
+            inside = c['text'] != '1'
+    while not inside and cut and comps[cut - 1]['kind'] in ('button', 'buttons', 'script'):
         cut -= 1
-    draw = lambda part: ''.join(globals()['c_' + c['kind']](c, ctx) for c in part)
-    return top, draw(comps[:cut]), draw(comps[cut:]), bottom
+
+    def draw(c):
+        name = 'c_' + c['kind']
+        return (globals().get(name) or getattr(widgets, name))(c, ctx)
+
+    return top, widgets.cols(comps[:cut], draw), widgets.cols(comps[cut:], draw), bottom
 
 
 def _darker(hex_colour, against='#fafaf7', need=4.6):

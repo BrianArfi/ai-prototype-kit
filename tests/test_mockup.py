@@ -10,7 +10,7 @@ SKILL = Path(__file__).resolve().parents[1] / 'skills' / 'ai-prototype-kit'
 sys.path.insert(0, str(SKILL / 'scripts'))
 
 import chrome  # noqa: E402
-from kitlib import catalog, check, render, screens  # noqa: E402
+from kitlib import catalog, check, render, screens, widgets  # noqa: E402
 
 APP = '''---
 type: mockup
@@ -63,7 +63,7 @@ def test_every_catalog_example_parses_and_draws(tmp_path):
         doc = screens.parse('# Start\n' + spec['example'])
         assert doc['screens'][0]['comps'][0]['kind'] == name
         assert not render.page(doc, '', tmp_path)[1]
-        assert hasattr(render, 'c_' + name) or name in ('bar', 'nav')
+        assert hasattr(render, 'c_' + name) or hasattr(widgets, 'c_' + name) or name in ('bar', 'nav', 'cols')
 
 
 def test_static_check():

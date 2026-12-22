@@ -150,7 +150,7 @@
   app.addEventListener('input', function (e) {
     if (!e.target.classList.contains('filter')) return;
     var q = e.target.value.toLowerCase();
-    $$('.rows .row', e.target.closest('.screen, .overlay')).forEach(function (r) {
+    $$('.rows .row, .c-table tbody tr', e.target.closest('.screen, .overlay')).forEach(function (r) {
       r.classList.toggle('filtered', r.textContent.toLowerCase().indexOf(q) < 0);
     });
   });
@@ -167,7 +167,7 @@
     var r = activeRoot();
     var seen = function (sel) { return $$(sel, r).filter(function (el) { return el.offsetParent !== null; })[0]; };
     var el = seen('[data-check][aria-checked="false"]') || seen('[data-mic]') || seen('.btn.primary[data-go]') ||
-      seen('.row[data-go]:not(.done)');
+      seen('.row[data-go]:not(.done), tr[data-go], .gtile[data-go], .event[data-go], .c-empty [data-go]');
     if (el) el.click();
     else if (ids.indexOf(cur) < ids.length - 1) show(ids[ids.indexOf(cur) + 1]);
   }
@@ -289,6 +289,7 @@
       return;
     }
     if (typing) return;
+    if (e.key === 'Enter' && t.matches && t.matches('tr[data-go]')) { t.click(); return; }
     var name = KEYS[e.key.length === 1 ? e.key.toLowerCase() : e.key];
     if (name) { e.preventDefault(); tool(name); }
     else if (e.key === ' ') { e.preventDefault(); play(); }

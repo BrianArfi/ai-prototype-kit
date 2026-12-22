@@ -8,7 +8,7 @@ import re
 
 import outline
 
-from . import catalog
+from . import catalog, widgets
 
 DEVICES = ('phone', 'tablet', 'desktop', 'kiosk')
 STYLES = ('typographic',)
@@ -188,7 +188,8 @@ def parse(text):
         try:
             if re.match(r'^[-+]\s', line):
                 if not comp or not comps[comp['kind']].get('rows'):
-                    bad('a "- " row needs a component with rows above it (list, card, stats, people, chat, radio, select, nav)', n)
+                    bad('a "- " row needs a component with rows above it (%s)'
+                        % ', '.join(k for k, v in comps.items() if v.get('rows')), n)
                     continue
                 spec = comps[comp['kind']]
                 row = item(line[1:].strip(), n, spec.get('row_flags', ()))
@@ -240,6 +241,11 @@ def parse(text):
             screen['comps'].append(comp)
         except ValueError as e:
             bad(str(e), n)
+    for s in screens + overlays:
+        for c in s['comps']:
+            rule = getattr(widgets, 'rule_' + c['kind'], None)
+            if rule:
+                rule(c, bad)
     if not screens and not problems:
         problems.append('line 1: nothing to build. Write one "# Name" line per screen')
     device = meta.get('device', 'phone')
