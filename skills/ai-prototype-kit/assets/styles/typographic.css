@@ -5,16 +5,16 @@
 .bar h1{font-size:36px;line-height:1;text-wrap:balance}
 .has-back h1{font-size:30px;line-height:1.05}
 .bar-title>div>p::before{content:"";display:inline-block;width:8px;height:8px;background:var(--accent);margin-right:8px}
-.label{text-transform:uppercase;letter-spacing:.08em;font-size:11px}
+.label{text-transform:uppercase;letter-spacing:.08em;font-size:12px}
 .c-heading h2{font-size:28px;line-height:1.05}
 .c-card{border-top:6px solid var(--ink)}
 .c-card.tone-bad,.c-card.tone-warn{border-top-color:var(--tone)}
-.tag{text-transform:uppercase;letter-spacing:.06em;font-size:10px}
+.tag{text-transform:uppercase;letter-spacing:.06em;font-size:12px}
 .stats{border-width:1px 0;border-top:6px solid var(--ink)}
 .stat{padding:16px 8px 16px 16px}
 .stat:first-child{padding-left:0}
 .stat b{font-size:40px}
-.navbtn{text-transform:uppercase;letter-spacing:.08em;font-size:10px}
+.navbtn{text-transform:uppercase;letter-spacing:.08em;font-size:12px}
 .navbtn.on::before{content:"";position:absolute;top:-1px;left:24%;right:24%;height:4px;background:var(--accent)}
 .desktop .navbtn.on::before{top:8px;bottom:8px;left:-12px;right:auto;width:4px;height:auto}
 .c-voice .label{font-size:12px}
