@@ -76,3 +76,21 @@ def test_kiosk_asks_one_question_per_screen():
     assert [p['line'] for p in said] == [7]
     phone = text.replace('kiosk', 'phone')
     assert not [p for p in check.static(screens.parse(phone), phone) if 'one question' in p['msg']]
+
+
+@pytest.mark.parametrize('name', ['bakery-orders', 'clinic-kiosk', 'home-repair'])
+def test_example_has_no_problems(browser, tmp_path, name):
+    src = SKILL.parents[1] / 'examples' / (name + '.md')
+    text = src.read_text(encoding='utf-8')
+    doc = screens.parse(text)
+    assert 5 <= len(doc['screens']) <= 7
+    page, drawn = render.page(doc, text, src.parent)
+    out = tmp_path / (name + '.html')
+    out.write_text(page, encoding='utf-8')
+    assert check.static(doc, text) + list(drawn) == []
+    tab = browser.tab(1400, 1400)
+    try:
+        tab.goto(str(out))
+        assert tab.eval('window.kit.check()') == []
+    finally:
+        tab.close()
