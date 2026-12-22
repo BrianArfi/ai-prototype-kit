@@ -41,7 +41,7 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
-__version__ = '1.1.0'
+__version__ = '1.1.1'
 
 
 class NoBrowser(RuntimeError):
@@ -330,6 +330,48 @@ def _kill(pid):
         pass
 
 
+class _Job:
+    """Windows: the browser ends with this script, also when the script is stopped halfway (an agent's
+    time limit). Windows ends every process in a job when the last handle to the job closes, and a
+    handle closes with the process that holds it, however that process ends."""
+
+    def __init__(self, pid):
+        import ctypes
+        from ctypes import wintypes as w
+        size, k = ctypes.c_size_t, ctypes.WinDLL('kernel32')
+
+        class Limits(ctypes.Structure):     # JOBOBJECT_EXTENDED_LIMIT_INFORMATION
+            _fields_ = [('process_time', ctypes.c_int64), ('job_time', ctypes.c_int64), ('flags', w.DWORD),
+                        ('min_set', size), ('max_set', size), ('processes', w.DWORD), ('affinity', size),
+                        ('priority', w.DWORD), ('scheduling', w.DWORD), ('io', ctypes.c_uint64 * 6),
+                        ('memory', size * 4)]
+        k.CreateJobObjectW.restype = k.OpenProcess.restype = w.HANDLE
+        k.CreateJobObjectW.argtypes = [w.LPVOID, w.LPCWSTR]
+        k.OpenProcess.argtypes = [w.DWORD, w.BOOL, w.DWORD]
+        k.SetInformationJobObject.argtypes = [w.HANDLE, ctypes.c_int, w.LPVOID, w.DWORD]
+        k.AssignProcessToJobObject.argtypes = [w.HANDLE, w.HANDLE]
+        k.CloseHandle.argtypes = [w.HANDLE]
+        self.k, self.job = k, k.CreateJobObjectW(None, None)
+        limits = Limits(flags=0x2000)       # end the processes when the job closes
+        proc = k.OpenProcess(0x0101, False, pid)
+        ok = (self.job and proc and k.SetInformationJobObject(self.job, 9, ctypes.byref(limits), ctypes.sizeof(limits))
+              and k.AssignProcessToJobObject(self.job, proc))
+        if proc:
+            k.CloseHandle(proc)
+        if not ok:
+            self.close()
+
+    def close(self):
+        """True when there was a job to end."""
+        job, self.job = self.job, None
+        return bool(job and self.k.CloseHandle(job))
+
+
+# Mac and Linux: a small shell waits on a pipe from this script. The pipe closes with the script, however
+# that ends, and the shell then ends the whole group. It also ends when the browser does.
+GUARD = '("$@" </dev/null; kill -9 0) & read -r x; kill -9 0'
+
+
 def _sweep():
     """Remove profiles that an earlier run could not delete. A browser that still runs keeps its own."""
     for d in glob.glob(os.path.join(tempfile.gettempdir(), PROFILE + '*')):
@@ -365,9 +407,17 @@ class Browser:
         if hasattr(os, 'geteuid') and os.geteuid() == 0:
             cmd.append('--no-sandbox')      # a root user in a container cannot use the sandbox
         cmd += [*args, 'about:blank']
-        extra = {'creationflags': 0x08000000} if os.name == 'nt' else {'start_new_session': True}
-        self.proc = subprocess.Popen(cmd, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+        if os.name == 'nt':
+            stdin, extra = subprocess.DEVNULL, {'creationflags': 0x08000000}
+        else:
+            stdin, extra = subprocess.PIPE, {'start_new_session': True}
+            cmd = ['/bin/sh', '-c', GUARD, 'sh', *cmd]
+        self.proc = subprocess.Popen(cmd, stdin=stdin, stdout=subprocess.DEVNULL,
                                      stderr=subprocess.DEVNULL, **extra)
+        try:
+            self.job = _Job(self.proc.pid) if os.name == 'nt' else None
+        except Exception:                   # no job: close() below still ends the browser
+            self.job = None
         self.lock = threading.Lock()
         try:
             self.port = self._port()
@@ -458,7 +508,12 @@ class Browser:
     def close(self):
         """End the browser at once. The profile is a throwaway, so there is nothing to save, and a
         polite goodbye takes seconds on a busy machine."""
-        if self.proc and self.proc.poll() is None:
+        if self.job and self.job.close():   # also ends the second process that Edge hands over to
+            try:
+                self.proc.wait(5)
+            except Exception:
+                pass
+        elif self.proc and self.proc.poll() is None:
             _kill(self.proc.pid)
             try:
                 self.proc.wait(5)
