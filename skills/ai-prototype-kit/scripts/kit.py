@@ -204,7 +204,7 @@ def cmd_styles(a):
     from kitlib import deckcli
     looks = deckcli.looks()
     print('A deck has %d looks of its own, set with `style:` in its header: %s' % (len(looks), ', '.join(looks)))
-    print('Use one: %s build FILE.md --style NAME' % ME)
+    print('Use one: %s build FILE.md --style NAME. See them all: %s styles --open' % (ME, ME))
     return 0
 
 

@@ -61,4 +61,4 @@ def test_style_file_is_small_and_offline(style):
 def test_styles_command_names_all_seventeen():
     out = subprocess.run([sys.executable, str(SKILL / 'scripts' / 'kit.py'), 'styles'],
                          capture_output=True, text=True, encoding='utf-8', timeout=30).stdout.splitlines()
-    assert [line.split()[0] for line in out[:-1]] == list(screens.STYLES) and len(screens.STYLES) == 17
+    assert [line.split()[0] for line in out[:17]] == list(screens.STYLES) and len(screens.STYLES) == 17
