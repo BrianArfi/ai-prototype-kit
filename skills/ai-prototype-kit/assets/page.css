@@ -61,6 +61,7 @@ code{font:.87em var(--mono);background:var(--tint);padding:2px 5px;border-radius
 .p-btn{display:inline-flex;align-items:center;min-height:48px;padding:10px 22px;border-radius:12px;background:var(--accent-ink);
   color:var(--on-accent);font:640 var(--f2)/1.3 var(--label);text-decoration:none;transition:filter .15s}
 .p-btn:hover{filter:brightness(1.1)}
+.p-btn .p-starter{color:inherit}
 .p-btn.quiet{background:transparent;color:var(--accent-ink);box-shadow:inset 0 0 0 1px var(--edge)}
 .p-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:24px;margin-top:40px}
 .p-fact{border-top:2px solid var(--ink);padding-top:14px}

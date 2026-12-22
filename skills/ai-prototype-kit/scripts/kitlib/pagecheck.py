@@ -91,6 +91,8 @@ def static(doc, source, html, base, out_name=''):
         for m in STARTER.finditer(line):
             problems.append(bad(n, 'starter words left: "[[%s]]". Write your own words there' % m.group(1)[:50]))
     for line, href in page.links:
+        if '[[' in unquote(href):                    # already reported as starter words
+            continue
         if href.startswith('#'):
             if len(href) > 1 and unquote(href[1:]) not in page.ids:
                 near = ', '.join(sorted(i for i in page.ids if not re.match(r'(kit-|q\d|src-)', i))[:8])
