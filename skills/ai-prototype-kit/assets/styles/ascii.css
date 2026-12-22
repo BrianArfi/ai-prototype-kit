@@ -1,0 +1,24 @@
+/* ascii: green-bar printer paper, boxes drawn with + - | */
+:root{--bg:#f4f1e8;--surface:#f4f1e8;--soft:#e6e2d5;--ink:#1a1a1a;--muted:#55514a;--line:#1a1a1a;
+  --accent:#d6336c;--accent-ink:#a81f50;--on-accent:#fff;--primary:#1a1a1a;--on-primary:#f4f1e8;--good:#1f6d31;--warn:#7a4a00;
+  --radius:0px;--stroke:1px dashed #1a1a1a;--sans:var(--mono);--head:var(--mono);--body:var(--mono);--label:var(--mono);
+  --head-track:0;--ease:steps(24,end);--stage:#d9d5c8}
+.screen{background-image:repeating-linear-gradient(transparent 0 40px,rgba(47,158,68,.11) 40px 80px)}
+/* a +---+ box as a 9-slice picture */
+.c-card,.gtile,.stats,.c-banner,.c-receipt,.input,.btn.primary{border-style:solid;border-width:9px;
+  border-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='27' height='27' stroke='%231a1a1a' stroke-width='1.6'%3E%3Cpath d='M1 4.5h7M4.5 1v7M19 4.5h7M22.5 1v7M1 22.5h7M4.5 19v7M19 22.5h7M22.5 19v7M11 4.5h5M11 22.5h5M4.5 10v7M22.5 10v7'/%3E%3C/svg%3E") 9 round}
+.bar h1::before,.c-heading h2::before{content:"## ";color:var(--accent)}
+.bar:not(.none){border-bottom:3px double var(--ink)}
+.btn{border:0}
+.btn::before{content:"["}
+.btn::after{content:"]"}
+.btn.primary{background:var(--primary);color:var(--on-primary)}
+.tag{border:0;padding-left:0;padding-right:0}
+.tag::before{content:"<"}
+.tag::after{content:"/>"}
+.row{border-bottom:1px dashed var(--ink)}
+.lead,.avatar{border:1px dashed var(--ink);border-radius:0;background:var(--bg)}
+.chip{border:1px dashed var(--ink)}
+.track{border:1px solid var(--ink)}
+.track i,.col-fill{background:repeating-linear-gradient(90deg,var(--accent) 0 6px,transparent 6px 9px)}
+.col-fill b{background:var(--bg)}

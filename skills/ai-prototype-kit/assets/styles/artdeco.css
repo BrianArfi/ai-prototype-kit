@@ -1,0 +1,20 @@
+/* artdeco: gold on navy, serif caps, double rules, chamfered corners, sunburst. */
+:root{--bg:#0d1b24;--surface:#12242f;--soft:#1c323f;--ink:#f3e7c9;--muted:#c3b897;--line:rgba(201,162,75,.45);
+  --accent:#c9a24b;--accent-ink:#dcb862;--on-accent:#0d1b24;--primary:#c9a24b;--on-primary:#0d1b24;--good:#7fd6b8;--warn:#efc765;--bad:#f0a093;
+  --radius:0px;--stroke:1px solid #c9a24b;--head:Georgia,"DejaVu Serif","Times New Roman",serif;--head-weight:400;--head-track:.14em;
+  --ease:cubic-bezier(.65,0,.35,1);--stage:#060d12;--c1:#c9a24b;--c2:#1f8a70;--c3:#b5483a}
+.screen{background-image:linear-gradient(to bottom,transparent 120px,var(--bg) 300px),repeating-conic-gradient(from -90deg at 50% 250px,rgba(201,162,75,.18) 0 3deg,transparent 3deg 9deg)}
+.bar h1,.c-heading h2,.panel h3{text-transform:uppercase;text-align:center}
+.bar h1{font-size:24px;color:var(--accent-ink);border-top:3px double var(--accent);border-bottom:3px double var(--accent);padding:8px 0}
+.bar p{text-align:center}
+.bar-title>div{flex:1}
+.label,.btn,.tag,.navbtn{text-transform:uppercase;letter-spacing:.12em}
+.c-card,.gtile,.stats,.c-banner,.c-receipt{border:3px double var(--accent);outline:1px solid var(--line);outline-offset:-8px;
+  clip-path:polygon(14px 0,calc(100% - 14px) 0,100% 14px,100% calc(100% - 14px),calc(100% - 14px) 100%,14px 100%,0 calc(100% - 14px),0 14px)}
+.btn{border-color:var(--accent);clip-path:polygon(18px 0,calc(100% - 18px) 0,100% 50%,calc(100% - 18px) 100%,18px 100%,0 50%)}
+.btn.primary{background:var(--primary);color:var(--on-primary)}
+.btn.text{border-color:transparent;clip-path:none}
+.lead,.avatar{border:3px double var(--accent);border-radius:0;background:var(--surface);color:var(--accent-ink)}
+.row{border-bottom:1px solid var(--line)}
+.dock,.nav{border-top:3px double var(--accent)}
+.col-fill b{background:var(--bg)}
