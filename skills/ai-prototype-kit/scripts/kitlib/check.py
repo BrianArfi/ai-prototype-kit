@@ -2,6 +2,8 @@
 """What is wrong with a mockup: first from the text, then in a real browser."""
 import re
 
+import outline
+
 from . import render, widgets
 
 # Words of the starter text. A line that still has one of them is not finished.
@@ -20,6 +22,39 @@ def _gos(screen):
         for it in c['items'] + c['rows']:
             if it.get('go'):
                 yield c, it
+
+
+def _conditions(doc, add):
+    """A part that waits for a key nobody sets would stay hidden for good."""
+    blocks, given = doc['screens'] + doc['overlays'], {}
+    for s in blocks:
+        for _, piece in _gos(s):
+            for k, v in piece['go']['set'].items():
+                given.setdefault(k, []).append(v)
+    code = ' '.join(c['code'] for s in blocks for c in s['comps'] if c['kind'] in ('html', 'script'))
+    for s in blocks:
+        for c in s['comps']:
+            waits = [(c['line'], c['when'], 'this')] + [
+                (p['line'], p['attrs'].get('when', ''), '"%s"' % p['text']) for p in c['items'] + c['rows']]
+            waits += [(r['line'], r['attrs'].get('done', ''), 'the tick of "%s"' % r['text']) for r in c['rows']]
+            waits += [(c['line'], k, 'the count of ' + k) for k in c['attrs'].get('count', '').split(',')]
+            for line, expr, what in waits:
+                for part in filter(None, (x.strip() for x in expr.split(','))):
+                    m = re.match(r'(!?)([^!=]+)(!?=)?(.*)$', part)
+                    if not m:
+                        add(line, '"%s" is not a condition. Write key, !key, key=value or key!=value' % part)
+                        continue
+                    key, value = m.group(2).strip(), m.group(4).strip()
+                    if key in given and (m.group(3) != '=' or not value or value in given[key]) or \
+                            re.search(r'kit\.set\(\s*.%s\b' % re.escape(key), code):
+                        continue
+                    never = 'always shows' if m.group(1) or m.group(3) == '!=' else 'never shows'
+                    if key in given:
+                        add(line, 'nothing sets %s to "%s", so %s %s. It is set to: %s' % (
+                            key, value, what, never, ', '.join(sorted(set(given[key])))))
+                    else:
+                        add(line, 'nothing sets "%s", so %s %s.%s Set it with a target: "-> Screen set %s=%s"' % (
+                            key, what, never, outline._near(key, given), key, value or '1'))
 
 
 def static(doc, source):
@@ -65,6 +100,7 @@ def static(doc, source):
             if c['kind'] in ('html', 'script') and _NET.search(c['code']):
                 add(c['line'], 'this block loads from the network. Put the content in the file')
 
+    _conditions(doc, add)
     device = doc['meta'].get('device', 'phone')
     for s in doc['screens']:
         if (s['device'] or device) != 'kiosk':

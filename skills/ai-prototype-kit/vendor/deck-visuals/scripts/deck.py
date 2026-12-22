@@ -25,6 +25,7 @@ VERSION = '2.0.0'
 ASSETS = Path(__file__).resolve().parent.parent / 'assets'
 REFERENCE = ASSETS.parent / 'references' / 'scenes.md'
 TONES = ('bad', 'accent', 'good', 'planned', 'mute')
+SAME_TONE = {'muted': 'mute', 'info': 'accent', 'note': 'accent', 'success': 'good', 'ok': 'good', 'error': 'bad', 'danger': 'bad'}
 OWN_CELLS = ('table', 'compare', 'plan', 'code', 'custom')     # cells that may hold a tone or an = of their own
 STYLES = ('clean', 'ink', 'bold', 'soft', 'terminal', 'blueprint')
 WORD_KEYS = ('before', 'after', 'planned', 'lower', 'higher', 'step', 'week', 'now', 'na', 'notes', 'slide')
@@ -197,7 +198,7 @@ def parse(text):
         if b['kind'] not in OWN_CELLS:
             keys = {*cat['all']['attrs'], *(cat['kinds'].get(b['kind'], {}).get('attrs') or {})}
             for it in b['items'] + b['plus']:
-                outline.tail_attrs(it, keys)
+                outline.loose_attrs(it, keys)
     bad = outline.validate(doc, cat)
     meta = doc['meta']
     if meta.get('type', 'deck') != 'deck':
@@ -214,8 +215,10 @@ def parse(text):
     if meta.get('accent') and not re.match(r'^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$', meta['accent']):
         bad.append('header: accent is a hex colour, like accent: #7a3ff2')
     for n, b in enumerate(doc['blocks'], 1):
-        for it in b['items'] + b['plus']:
+        for it in [k for i in b['items'] + b['plus'] for k in outline._walk(i)]:
             a, where = it['attrs'], 'slide %d (line %d)' % (n, it['line'])
+            if a.get('tone'):
+                a['tone'] = SAME_TONE.get(a['tone'], a['tone'])
             if a.get('tone') and a['tone'] not in TONES:
                 bad.append('%s: tone="%s" is not known.%s Use: %s' % (where, a['tone'], outline._near(a['tone'], TONES), ', '.join(TONES)))
             if a.get('mark') and not re.match(r'^\s*[\d.]+([ ,]+[\d.]+){3}\s*$', a['mark']):

@@ -3,13 +3,13 @@
 import math
 import re
 
-from .page import STARTER, cells, codebox, esc, inline, markdown, number, period, row_cells
+from . import tone_word
+from .page import STARTER, TONES, cells, codebox, esc, inline, markdown, number, period, row_cells, unknown_tone
 from .render import icon
 
 TONE_ICON = {'note': 'info', 'risk': 'triangle-alert', 'good': 'circle-check'}
 
 
-TONES = ('good', 'warn', 'bad', 'accent', 'planned', 'mute')
 _CELL_TONE = re.compile(r'^(.*?)\s*\btone=(\w+)$')
 _UNIT = re.compile(r'^([^\sA-Za-z\[\]]*\d[\d.,]*)\s*([^\W\d_]{2,}(?:/[^\W\d_]+)?)$')
 
@@ -150,10 +150,13 @@ def flow(ctx, b):
     return _rows(ctx, b['items'], 'p-flow %s' % ('row' if len(b['items']) <= 4 else 'col'))
 
 
-def _cell(ctx, value, status=False):
+def _cell(ctx, value, status=False, line=None):
     m = _CELL_TONE.match(value.strip())
-    if m and m.group(2) in TONES:
-        return pill(ctx, m.group(1) or m.group(2), m.group(2))
+    if m:
+        known = tone_word(m.group(2), TONES)
+        if not known:
+            ctx.problem(unknown_tone(m.group(2), TONES), line)
+        return pill(ctx, m.group(1) or m.group(2), known or '')
     low = value.strip().lower()
     if low in ('yes', 'no'):
         return '<span class="p-yn %s">%s%s</span>' % (low, icon('check' if low == 'yes' else 'x'), esc(ctx.w[low]))
@@ -187,8 +190,8 @@ def _table(ctx, b, head, pick_col=None, pick_row='', cls=''):
                 more += ' role="%s"' % ('rowheader' if k == 0 else 'cell')
                 more += ' data-h="%s"' % esc(head[k]) if 0 < k < len(head) else ''
             out += ('<th scope="row"%s>%s</th>' if k == 0 else '<td%s>%s</td>') % (
-                more, '<span>%s</span>' % _cell(ctx, v, k < len(pills) and pills[k]) if stacked and k
-                else _cell(ctx, v, k < len(pills) and pills[k]))
+                more, '<span>%s</span>' % _cell(ctx, v, k < len(pills) and pills[k], line) if stacked and k
+                else _cell(ctx, v, k < len(pills) and pills[k], line))
         body += '<tr data-line="%d"%s%s>%s</tr>' % (
             line, ' role="row"' if stacked else '', ' class="pick"' if picked else '', out)
     cols = ''
@@ -242,8 +245,6 @@ def bars(ctx, b):
     values = [number(i['detail']) or 0 for i in b['items']]
     top = max(values + [0]) or 1
     mark = o.get('mark', '').strip().lower()
-    if mark and mark not in [i['text'].lower() for i in b['items']]:
-        ctx.problem('"mark: %s" is not one of the bar labels' % o['mark'])
     rows, room = '', 0
     for i, v in zip(b['items'], values):
         label = _shown(i['detail'], o.get('unit', ''), ctx.lang)
@@ -383,7 +384,7 @@ def faq(ctx, b):
     out = ''
     for i in b['items']:
         answer = ' | '.join(c for c in [i['detail']] + i['more'] if c)
-        extra = ''.join('<p>%s</p>' % inline(ctx, k['text']) for k in i['kids'])
+        extra = ''.join('<p>%s</p>' % inline(ctx, ' | '.join(c for c in [k['text'], k['detail']] + k['more'] if c)) for k in i['kids'])
         out += '<details id="q%d" data-line="%d"><summary>%s</summary><div><p>%s</p>%s</div></details>' % (
             i['line'], i['line'], inline(ctx, i['text']), inline(ctx, answer), extra)
     return '<div class="p-faq">%s</div>' % out
@@ -451,7 +452,8 @@ def sources(ctx, b):
 def cta(ctx, b):
     out = words(ctx, b)
     if b['items']:
-        out += '<ul>%s</ul>' % ''.join('<li data-line="%d">%s</li>' % (i['line'], inline(ctx, i['text'])) for i in b['items'])
+        out += '<ul>%s</ul>' % ''.join('<li data-line="%d">%s%s</li>' % (
+            i['line'], inline(ctx, i['text']), ': ' + inline(ctx, i['detail']) if i['detail'] else '') for i in b['items'])
     return out + buttons(ctx, b, ['button', 'second'])
 
 

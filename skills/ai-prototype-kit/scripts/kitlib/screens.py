@@ -8,7 +8,7 @@ import re
 
 import outline
 
-from . import catalog, widgets
+from . import catalog, tone_word, widgets
 
 DEVICES = ('phone', 'tablet', 'desktop', 'kiosk')
 # name -> what it looks like and what it suits (printed by `kit.py styles`)
@@ -33,9 +33,10 @@ STYLES = {
 }
 _HEAD = re.compile(r'^#\s+(.+)$')
 _COMP = re.compile(r'^([a-z][a-z0-9_-]*):(?:\s+(.*))?$')
-_SET = re.compile(r'(?:^|\s+)set\s+((?:[\w-]+=[^\s]*\s*)+)$')
+_SET = re.compile(r'(?:^|\s+)set\s+([\w-]+=.*)$')
 _TAIL = re.compile(r'\s+([a-z]+)=("[^"]*"|\S+)$')
 _COMMON = ('when', 'tab')
+TONES = ('good', 'warn', 'bad', 'info', 'muted')
 
 
 class ScreenError(ValueError):
@@ -68,9 +69,9 @@ def target(spec, line):
     out = {'kind': 'stay', 'to': '', 'set': {}, 'line': line, 'raw': spec}
     m = _SET.search(spec)
     if m:
-        for pair in m.group(1).split():
+        for pair in re.split(r'[\s,]+(?=[\w-]+=)', m.group(1)):     # a value may hold spaces
             k, _, v = pair.partition('=')
-            out['set'][k] = v
+            out['set'][k] = outline._unquote(v.strip(' ,'))
         spec = spec[:m.start()].strip()
     if not spec:
         if not out['set']:
@@ -90,20 +91,35 @@ def target(spec, line):
     return out
 
 
-def item(text, line, flags=(), tail=False):
-    """One 'label | detail | key=value | flag -> target' piece."""
+def _cell_attrs(cell, keys):
+    if keys and re.match(r'(?:%s)=' % '|'.join(keys), cell):      # a condition has = and , of its own: when=!a, city=b
+        cell = re.sub(r'(^|\s)when=([^"\s].*?)(?=\s+(?:%s)=|$)' % '|'.join(keys), r'\1when="\2"', cell)
+    return outline._attrs(cell) or outline.pairs(cell, keys)
+
+
+def item(text, line, flags=(), keys=(), tail=False):
+    """One 'label | detail | key=value | flag -> target' piece. keys: attributes whose value may hold spaces."""
     left, right = split_arrow(text)
     cells = outline._cells(left)
     out = {'text': cells[0], 'cells': [], 'attrs': {}, 'flags': [], 'line': line,
            'go': target(right, line)}
     for cell in cells[1:]:
-        attrs = outline._attrs(cell)
+        attrs = _cell_attrs(cell, keys)
         if attrs:
             out['attrs'].update(attrs)
         elif cell in flags:
             out['flags'].append(cell)
         else:
             out['cells'].append(cell)
+    last = out['cells'][-1] if out['cells'] else out['text']
+    m = outline._TAIL.match(last) if keys else None         # 'Small print tone=muted' without the |
+    found = outline.pairs(m.group(2), keys) if m else None
+    if found:
+        out['attrs'].update(found)
+        if out['cells']:
+            out['cells'][-1] = m.group(1)
+        else:
+            out['text'] = m.group(1)
     while tail:                                   # 'Home* icon=home' keeps its attributes too
         m = _TAIL.search(out['text'])
         if not m:
@@ -129,6 +145,11 @@ def _check_attrs(it, allowed, kind, bad):
     for k in it['attrs']:
         if k not in allowed:
             bad('@%s has no "%s=".%s' % (kind, k, _near(k, allowed) or ' Known: ' + (', '.join(allowed) or 'none')), it['line'])
+    if it['attrs'].get('tone'):
+        word = it['attrs']['tone']
+        it['attrs']['tone'] = tone_word(word, TONES) or ''
+        if not it['attrs']['tone']:
+            bad('tone="%s" is not known.%s Use: %s' % (word, _near(word, TONES), ', '.join(TONES)), it['line'])
 
 
 def _link_by_name(screens, blocks):
@@ -148,6 +169,19 @@ def _link_by_name(screens, blocks):
                     it['go'] = target(hits[0]['name'], it['line'])
                     out.append('%s "%s" -> %s' % (c['kind'], it['text'], hits[0]['name']))
     return out
+
+
+def _tab_names(s, bad):
+    """A part with tab= belongs to one label of the tabs on its screen, or it would never show."""
+    names = {it['text'].lower(): it['text'] for c in s['comps'] if c['kind'] == 'tabs' for it in c['items']}
+    for c in s['comps']:
+        if c['tab'] and not names:
+            bad('tab=%s needs a "tabs: ..." line on this screen' % c['tab'], c['line'])
+        elif c['tab'] and c['tab'].lower() not in names:
+            bad('there is no tab "%s", so this would never show.%s' % (
+                c['tab'], _near(c['tab'], names.values()) or ' Tabs: ' + ', '.join(names.values())), c['line'])
+        elif c['tab']:
+            c['tab'] = names[c['tab'].lower()]
 
 
 def parse(text):
@@ -230,11 +264,11 @@ def parse(text):
                         % ', '.join(k for k, v in comps.items() if v.get('rows')), n)
                     continue
                 spec = comps[comp['kind']]
-                row = item(line[1:].strip(), n, spec.get('row_flags', ()))
+                allowed = spec.get('row_attrs') or (['icon', 'when'] if comp['kind'] == 'nav' else [])
+                row = item(line[1:].strip(), n, spec.get('row_flags', ()), allowed)
                 if comp['kind'] in ('nav', 'radio', 'steps'):
                     _starred(row)
                     row['on'] = row['on'] or 'now' in row['flags']
-                allowed = spec.get('row_attrs') or (['icon', 'when'] if comp['kind'] == 'nav' else [])
                 _check_attrs(row, allowed, comp['kind'], bad)
                 comp['rows'].append(row)
                 continue
@@ -272,7 +306,7 @@ def parse(text):
                         _check_attrs(it, spec.get('attrs', []), kind, bad)
                         comp['items'].append(it)
             else:
-                got = item(rest, n, spec.get('flags', ()))
+                got = item(rest, n, spec.get('flags', ()), allowed)
                 _check_attrs(got, allowed, kind, bad)
                 comp.update(got)
             comp['when'] = comp['attrs'].get('when', '')
@@ -282,6 +316,7 @@ def parse(text):
             bad(str(e), n)
     linked = _link_by_name(screens, screens + overlays)
     for s in screens + overlays:
+        _tab_names(s, bad)
         for c in s['comps']:
             rule = getattr(widgets, 'rule_' + c['kind'], None)
             if rule:

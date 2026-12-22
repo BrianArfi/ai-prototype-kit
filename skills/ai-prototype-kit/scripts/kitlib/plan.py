@@ -86,6 +86,8 @@ def problems(b):
     for key in ('from', 'today'):
         if o.get(key) and not STARTER.search(o[key]) and not _date(o[key]):
             out.append(bad(b['line'], '"%s: %s" is not a date. Write it like 2026-01-05' % (key, o[key])))
+    if o.get('now') and over and period(o['now'], over) is None:
+        out.append(bad(b['line'], '"now: %s" is not a period. Write a number or a name from "over:"' % o['now']))
     if o.get('unit', 'week') not in UNITS:
         out.append(bad(b['line'], '"unit:" is day, week or month'))
     for it in b['items']:

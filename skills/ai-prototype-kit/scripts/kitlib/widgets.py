@@ -16,6 +16,11 @@ def _number(text):
         return None
 
 
+def reads_number(text):
+    """Is this a number or an amount? A chart, a slider or a sum may write it in another way."""
+    return _number(text) is not None or bool(_NUM.match(text))
+
+
 def whole(c, bad, key, default, low, high, raw=None):
     """A whole number field between low and high."""
     raw = c['attrs'].get(key, default) if raw is None else raw
@@ -44,6 +49,12 @@ def _block(c, name, inner, extra=''):
 def rule_grid(c, bad):
     whole(c, bad, 'cols', 2, 2, 3)
     need_rows(c, bad, '- Plumbing | from $20 | icon=wrench -> pick')
+
+
+def rule_select(c, bad):
+    names = [r['text'] for r in c['rows']]
+    if names and c['detail'] and c['detail'] not in names:
+        bad('select: "%s" is not one of the choices: %s' % (c['detail'], ', '.join(names)), c['line'])
 
 
 def c_grid(c, ctx):

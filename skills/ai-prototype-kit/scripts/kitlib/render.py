@@ -8,7 +8,9 @@ import mimetypes
 import re
 from pathlib import Path
 
-from . import ASSETS, __version__, widgets
+import outline
+
+from . import ASSETS, __version__, catalog, widgets
 
 _ICONS = None
 # icon: words of a tab that get it when the text names no icon (English and Indonesian)
@@ -386,14 +388,26 @@ def nav(c):
     return '<nav%s>%s</nav>' % (common(c, 'nav'), ''.join(out))
 
 
+def _seen(c, drawn, ctx):
+    """The drawn component. A word of its lines that is not in it would vanish without a sign, so it is said."""
+    spec = catalog()['components'][c['kind']]
+    for piece, flags in [(c, 'flags')] + [(r, 'row_flags') for r in c['rows']] + [(i, '') for i in c['items']]:
+        for cell in piece['cells']:
+            if cell and inline(cell) not in drawn and esc(cell) not in drawn and not widgets.reads_number(cell):
+                near = outline._near(cell.lower(), spec.get(flags) or [])
+                ctx['problems'].append('line %d: "%s" is not shown.%s' % (
+                    piece['line'], cell[:60], near or ' %s takes: %s' % (c['kind'], spec['fields'])))
+    return drawn
+
+
 def screen_body(s, ctx):
     """(bar, body, dock, nav) of one screen or overlay."""
     top, bottom, comps = '', '', []
     for c in s['comps']:
         if c['kind'] == 'bar' and not top:
-            top = bar(c)
+            top = _seen(c, bar(c), ctx)
         elif c['kind'] == 'nav' and not bottom:
-            bottom = nav(c)
+            bottom = _seen(c, nav(c), ctx)
         else:
             comps.append(c)
     for a, b in zip(comps, comps[1:]):          # Save, then Cancel: one loud button, the next one is quiet
@@ -408,7 +422,7 @@ def screen_body(s, ctx):
 
     def draw(c):
         name = 'c_' + c['kind']
-        return (globals().get(name) or getattr(widgets, name))(c, ctx)
+        return _seen(c, (globals().get(name) or getattr(widgets, name))(c, ctx), ctx)
 
     return top, widgets.cols(comps[:cut], draw), widgets.cols(comps[cut:], draw), bottom
 

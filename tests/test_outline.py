@@ -51,7 +51,7 @@ def test_header_blocks_and_items():
     assert [k['text'] for k in a['plus'][0]['kids']] == ['child one', 'child two']
     assert a['notes'] == 'Say it slowly. Source: operations.\nSecond note.'
     assert a['text'] == ['Some paragraph here.']
-    assert a['images'][0]['attrs'] == {'mark': '10 20 30 40'}
+    assert (a['images'][0]['src'], a['images'][0]['after']) == ('shot.png', 'mark="10 20 30 40"')
     assert a['code'][0]['text'] == '$ docker run - | cat\n# not a title'
     assert b['items'][0]['text'] == '`a | b` in code' and b['items'][0]['detail'] == 'c | d'
     assert b['items'][1]['detail'] == 'b=c d' and b['items'][1]['attrs'] == {'x': '1'}
@@ -108,12 +108,27 @@ def test_reference_is_generated():
     assert '### @screen' not in outline.reference(CATALOG, only=['loop'])
 
 
-def test_an_attribute_after_a_note_is_read():
-    keys = {'tone', 'icon'}
-    b = outline.parse('# T\n- Name | 30 | the old way tone=bad\n- Name | a = b\n- Name | see a=b tone=good\n- Name | 5 {tone=good} tone=bad\n')['blocks'][0]
-    for it in b['items']:
-        outline.tail_attrs(it, keys)
-    one, two, three = b['items'][:3]
-    assert (one['detail'], one['more'], one['attrs']) == ('30', ['the old way'], {'tone': 'bad'})
-    assert (two['detail'], two['attrs']) == ('a = b', {})
-    assert three['attrs'].get('tone') in ('good', None) and 'a' not in three['attrs']
+@pytest.mark.parametrize('line, detail, more, attrs', [
+    ('Name | 30 | the old way tone=bad', '30', ['the old way'], {'tone': 'bad'}),
+    ('Name | a = b', 'a = b', [], {}),
+    ('Name | see a=b for more', 'see a=b for more', [], {}),
+    ('Name | https://example.com/?icon=mic', 'https://example.com/?icon=mic', [], {}),
+    ('Name | tone=good | the words', 'the words', [], {'tone': 'good'}),
+    ('Name | icon=mic | b | tone=good | c', 'b', ['c'], {'icon': 'mic', 'tone': 'good'}),
+    ('Name | source=Paid by card', '', [], {'source': 'Paid by card'}),
+    ('Name | words | source=Paid by card tone=bad', 'words', [], {'source': 'Paid by card', 'tone': 'bad'}),
+    ('Name | colour=dark red', 'colour=dark red', [], {}),
+    ('Name | source="Paid by card', 'source="Paid by card', [], {}),
+])
+def test_an_attribute_is_read_wherever_it_is_clear(line, detail, more, attrs):
+    item = outline.parse('# T\n- top\n  - %s\n' % line)['blocks'][0]['items'][0]
+    outline.loose_attrs(item, {'tone', 'icon', 'source'})
+    kid = item['kids'][0]
+    assert (kid['text'], kid['detail'], kid['more'], kid['attrs']) == ('Name', detail, more, attrs)
+
+
+def test_a_value_after_the_kind_may_hold_spaces():
+    b = outline.parse('# T\n@flow before=Old way after=New way\n- a')['blocks'][0]
+    assert b['opts'] == {'before': 'Old way', 'after': 'New way'}
+    with pytest.raises(outline.OutlineError, match='only key=value pairs'):
+        outline.parse('# T\n@flow Old way\n- a')

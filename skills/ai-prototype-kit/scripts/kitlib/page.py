@@ -14,7 +14,7 @@ from pathlib import Path
 
 import outline
 
-from . import ASSETS
+from . import ASSETS, tone_word
 from .render import no_icon
 from .words import words_for
 
@@ -47,6 +47,27 @@ def bad(line, msg):
 # ------------------------------------------------------------------ reading
 
 OWN_CELLS = ('table', 'compare', 'text', 'code', 'html')      # a cell may end with its own tone=
+TONES = ('good', 'warn', 'bad', 'accent', 'planned', 'mute')
+CALLOUTS = ('note', 'risk', 'good')
+
+
+def _tones(b):
+    """Every tone= gets the word of this page, or a problem: a colour that is not known would just be missing."""
+    for i in [k for top in b['items'] + b.get('plus', []) for k in outline._walk(top)]:
+        word = i['attrs'].get('tone')
+        if word:
+            i['attrs']['tone'] = tone_word(word, TONES) or ''
+            if not i['attrs']['tone']:
+                yield bad(i['line'], unknown_tone(word, TONES))
+    word = b['opts'].get('tone')
+    if word and b['kind'] == 'callout':
+        b['opts']['tone'] = tone_word(word, CALLOUTS) or ('risk' if tone_word(word, ('bad',)) else '')
+        if not b['opts']['tone']:
+            yield bad(b['line'], unknown_tone(word, CALLOUTS))
+
+
+def unknown_tone(word, known):
+    return 'tone="%s" is not known.%s Use: %s' % (word, outline._near(word, known), ', '.join(known))
 
 
 def _icons(b):
@@ -72,10 +93,12 @@ def parse(text):
         b['head'], b['detail'] = head.strip(), detail.strip()
         if b['kind'] == 'text':
             _markdown_block(b, lines[b['line']:end], cat)
+        if b['kind'] == 'plan':                 # a task may stand indented under its group
+            b['items'] = [dict(k, kids=[]) for i in b['items'] for k in outline._walk(i)]
         if b['kind'] not in OWN_CELLS:
             keys = {'tone', 'icon', 'source', *(cat['kinds'].get(b['kind'], {}).get('attrs') or {})}
             for item in b['items'] + b.get('plus', []):
-                outline.tail_attrs(item, keys)
+                outline.loose_attrs(item, keys)
     problems = []
     for p in outline.validate(doc, cat, 'text', 'section'):
         m = re.match(r'(?:section \d+ \(line (\d+)\)|line (\d+)): (.*)', p, re.S)
@@ -83,6 +106,10 @@ def parse(text):
     for b in blocks:
         problems += _values(b)
         problems += _icons(b)
+        problems += _tones(b)
+        if b['notes'].strip() and b['kind'] != 'text':
+            n = next(k for k, row in enumerate(lines[b['line']:], b['line'] + 1) if row.strip().startswith('>'))
+            problems.append(bad(n, 'a page has no speaker notes, so this "> " line would not be seen. Use @quote or @callout, or cut it'))
     if problems:
         raise PageError(problems)
     return doc
@@ -129,6 +156,12 @@ def _values(b):
     if kind in ('bars', 'share'):
         for it in b['items']:
             want(it['detail'], it['line'], '"- %s | value"' % it['text'])
+    if kind == 'code' and b['opts'].get('lines') and b['code']:
+        count = max(len(c['text'].split('\n')) for c in b['code'])
+        for part in b['opts']['lines'].split(','):
+            m = re.match(r'\s*(\d+)(?:\s*-\s*(\d+))?\s*$', part)
+            if not m or not 1 <= int(m.group(1)) <= int(m.group(2) or m.group(1)) <= count:
+                out.append(bad(b['line'], 'lines: "%s" is not a line or range inside 1-%d, like 2-4' % (part.strip(), count)))
     if kind == 'lines':
         n = len(cells(b['opts'].get('x', '')))
         for it in b['items']:
@@ -151,6 +184,10 @@ def _values(b):
             if cols and not STARTER.search(it['detail']) and it['detail'].lower() not in [c.lower() for c in cols]:
                 out.append(bad(it['line'], '"%s" is not a column. Write "- title | column | detail" with: %s' % (
                     it['detail'], ' | '.join(cols))))
+    for key, on in (('pick', 'table'), ('mark', 'lines'), ('mark', 'bars')):
+        value, names = b['opts'].get(key, '').strip(), [i['text'] for i in b['items']]
+        if on == kind and value and value.lower() not in [n.strip().lower() for n in names]:
+            out.append(bad(b['line'], '"%s: %s" is not the name of a line.%s' % (key, value, outline._near(value, names) or ' Names: ' + ' | '.join(names[:12]))))
     if kind in ('table', 'compare'):
         cols = cells(b['opts'].get('columns', ''))
         need = len(cols) + (1 if kind == 'compare' else 0)

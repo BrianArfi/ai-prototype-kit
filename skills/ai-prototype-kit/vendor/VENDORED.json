@@ -2,7 +2,7 @@
  "deck-visuals": {
   "name": "deck-visuals",
   "version": "2.0.0",
-  "commit": "b480197fe191aabe69679c1146ccef993b50456e",
+  "commit": "525455fcbdf3e350674c7b3556820ac398baf9b3",
   "uncommitted": false,
   "files": {
    "LICENSE": "1e30d0187a64186f356a8e0cc85ad195dddbf67c98ca3ae0263780fea2c4b280",
@@ -10,11 +10,11 @@
    "assets/engine.js": "3615d09166f88c63b8e2fd1670d397513db69a4030c5675e9ee73ecdf560fbff",
    "assets/icons-LICENSE.txt": "b495047bd93a9b06913511076f504daba17d5bbeb3e0650f3bb53a4220329c57",
    "assets/icons.json": "bb2e15ee59e63578338301e34470fa774cd979518bc3ae102c2429032f0ef0fc",
-   "assets/scenes.json": "228a02cd4c3666c11683bbdd055f05922e7c00f90277be606f9c8dac8f96e2ab",
+   "assets/scenes.json": "942ceb884989e37bd1830ecb6e4a5378b650534797755cf726c0b87cbee90916",
    "scripts/chrome.py": "a22e5ebcd9c9814dbf3df46c2a5c53cd32e642c6bae2497a939e7318eb185b4e",
-   "scripts/deck.py": "efbd6f36e8b8ce6ef450d7ded1181a8fc0bd933ffefe28593fa1d906411176f9",
+   "scripts/deck.py": "5090da3b3d35ee82cbde2c40c857df1f376ce35bd5d32d523616c9cd83f9ebcc",
    "scripts/export.py": "e585ed27834a37d9c5d61cf620fbf8dd97a5ecb7182e688a010b4d4ee4be321b",
-   "scripts/outline.py": "bc38ab0b79f808298e2f3f4f014e840b13a854df341b87272381b3c453cd2b26"
+   "scripts/outline.py": "9c3dd141ff65f97487d3c1001e267b73561646de8fddbabcce1e5f40d79b6d02"
   }
  },
  "artifact-comments": {

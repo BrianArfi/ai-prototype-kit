@@ -20,7 +20,7 @@ One heading is one block (a slide, a section, a screen). The rest is short lines
     line starts with        becomes
     # Title                 a new block, its title
     @name key=value         the kind of block, with options
-    - a | b | key=value     an item: label, detail, more cells, then attributes
+    - a | b | key=value     an item: label, detail, more cells, and attributes
     + a | b                 an item of the second list (outputs, "after", dates)
       - a                   indented: a child of the item above
     key: value              an option of the block (lowercase key)
@@ -59,9 +59,10 @@ def _attrs(cell):
     """{key: value} when the whole cell is key=value pairs, else None."""
     out, end = {}, 0
     for m in _ATTR.finditer(cell):
-        if cell[end:m.start()].strip():
+        if cell[end:m.start()].strip(' \t,'):         # a comma between two attributes is fine
             return None
-        out[m.group(1)] = _unquote(m.group(2))
+        more = _ATTR.search(cell, m.end())
+        out[m.group(1)] = _unquote(m.group(2).rstrip(',') if more else m.group(2))
         end = m.end()
     return out if out and not cell[end:].strip() else None
 
@@ -118,17 +119,40 @@ def _item(text, line):
 _TAIL = re.compile(r'^(.*\S)\s+((?:[a-z][\w-]*=(?:"[^"]*"|[^\s"`]+)\s*)+)$', re.S)
 
 
-def tail_attrs(item, keys):
-    """Read `a note tone=good` as a note with an attribute. The line should have a | before the
-    attribute, but the meaning is clear when every key is known. Not for kinds whose cells take
-    their own attributes, such as tables."""
-    cells = [item['text'], item['detail']] + item['more']
+def pairs(cell, keys=None):
+    """{key: value} when the cell is nothing but keys with their values, else None. A value may hold spaces
+    without quotes: `note=Paid by card tone=good`. keys: the ones that are known (None: any word)."""
+    found = _attrs(cell)
+    if found is None and '"' not in cell and (keys is None or keys):
+        known = r'[A-Za-z][\w-]*' if keys is None else '|'.join(map(re.escape, keys))
+        parts = [p.partition('=') for p in re.split(r',?\s+(?=(?:%s)=)' % known, cell.strip())]
+        found = {k: v.strip() for k, eq, v in parts if eq and re.match(r'[A-Za-z][\w-]*$', k)}
+        if len(found) != len(parts):
+            return None
+    return found if found and (keys is None or all(k in keys for k in found)) else None
+
+
+def loose_attrs(item, keys):
+    """Read attributes that do not stand in the strict place, when every key is known: before the words
+    (`| value=40 | of people`), a value with spaces (`| note=Paid by card`), or behind a note without
+    the | (`a note tone=good`). Not for kinds whose cells take their own attributes, such as tables."""
+    for kid in item['kids']:
+        loose_attrs(kid, keys)
+    cells, found = [item['text']], {}
+    for cell in [item['detail']] + item['more']:
+        got = pairs(cell, keys)
+        if got:
+            found.update(got)
+        else:
+            cells.append(cell)
     k = max([n for n, c in enumerate(cells) if c] or [0])
     m = _TAIL.match(cells[k])
-    found = _attrs(m.group(2)) if m else None
-    if found and all(key in keys for key in found):
+    tail = _attrs(m.group(2)) if m else None
+    if tail and all(key in keys for key in tail):
         cells[k] = m.group(1)
-        item['text'], item['detail'], item['more'] = cells[0], cells[1], cells[2:]
+        found.update(tail)
+    if found:
+        item['text'], item['detail'], item['more'] = cells[0], ''.join(cells[1:2]), cells[2:]
         item['attrs'] = dict(found, **item['attrs'])
 
 
@@ -190,8 +214,7 @@ def parse(text):
             if i == len(lines):
                 raise OutlineError('line %d: the ``` block is never closed' % start)
             i += 1
-            block['code'].append({'lang': fence.group(2), 'text': '\n'.join(body), 'line': start,
-                                  'attrs': _attrs(fence.group(3)) or {}})
+            block['code'].append({'lang': fence.group(2), 'text': '\n'.join(body), 'after': fence.group(3).strip(), 'line': start})
             last = []
             continue
         if line.startswith('>'):
@@ -217,18 +240,15 @@ def parse(text):
                 raise OutlineError('line %d: this block already is @%s. Start a new block with "# Title"' % (n, block['kind']))
             block['kind'] = name.strip().lower()
             if rest.strip():
-                found = _attrs(rest.strip())
+                found = pairs(rest.strip())
                 if found is None:
-                    raise OutlineError('line %d: after @%s only key=value pairs, a value with a space in quotes. Write: @%s %s' % (
-                        n, name, name, _quoted(rest) if re.match(r'\s*[A-Za-z][\w-]*=', rest) else 'key="value"'))
+                    raise OutlineError('line %d: after @%s only key=value pairs. Write: @%s %s' % (
+                        n, name, name, _quoted(rest) if re.match(r'\s*[A-Za-z][\w-]*=', rest) else 'key=value'))
                 block['opts'].update(found)
             continue
         m = _IMAGE.match(line)
         if m:
-            if _attrs(m.group(3)) is None and re.match(r'\s*[A-Za-z][\w-]*=', m.group(3)):
-                raise OutlineError('line %d: a value with a space needs quotes. Write: %s' % (
-                    n, line.replace(m.group(3).strip(), _quoted(m.group(3)))))
-            block['images'].append({'alt': m.group(1), 'src': m.group(2), 'attrs': _attrs(m.group(3)) or {}, 'line': n})
+            block['images'].append({'alt': m.group(1), 'src': m.group(2), 'after': m.group(3).strip(), 'line': n})
             continue
         m = _KEY.match(line)
         if m:
@@ -253,6 +273,10 @@ def parse(text):
 #                       "attrs": {"icon": "a name from the icon list"},
 #                       "need":  ["number"],
 #                       "example": "- Question\n- Meeting\nnumber: 3 hours"}}}
+#
+# Nothing that is written may vanish, so a kind also says what else it draws: "draws" (text, image, code;
+# "all" holds the default), "kids" for indented lines, "rest" when every further field is drawn too. The
+# pattern of its items says how many fields are seen: "step | detail" is two, "cell" in it is any number.
 
 def _near(word, options):
     hit = difflib.get_close_matches(word, list(options), 1, 0.6)
@@ -261,6 +285,39 @@ def _near(word, options):
 
 def _allowed(spec, common, field):
     return dict(common.get(field) or {}, **(spec.get(field) or {}))
+
+
+def _unseen(kind, spec, kinds, common, b, where):
+    """What stands in the text and would not be in the result."""
+    out = []
+    for field, mark in (('items', '-'), ('plus', '+')):
+        what = (list(spec.get(field) or [0, 0, '']) + [''])[2]
+        room = 0 if spec.get('rest') or 'cell' in what else max(2, sum('=' not in part for part in what.split('|')))
+        for item in b[field]:
+            if item['kids'] and not spec.get('kids'):
+                out.append('line %d: @%s does not show indented lines. Put the words in the line above, after " | ", or give them a "%s" line'
+                           % (item['kids'][0]['line'], kind, mark))
+            for it in _walk(item) if spec.get('kids') else [item]:
+                lost = [c for c in ([it['text'], it['detail']] + it['more'])[room:] if c]
+                if room and lost:
+                    out.append('line %d: @%s shows %d fields, "%s" would not be seen. Join it to the field before it, or cut it'
+                               % (it['line'], kind, room, lost[0][:60]))
+    draws = spec.get('draws', common.get('draws') or [])
+    place = 'a "- " line' if (spec.get('items') or [0, 0])[1] else 'a line of its own' if 'text' in draws else 'the # title'
+    for part, name in [(i, 'the picture') for i in b['images']] + [(c, 'the ``` that opens the block') for c in b['code']]:
+        if part['after']:
+            out.append('line %d: "%s" behind %s would not be seen. Put it in %s, or cut it' % (
+                part['line'], part['after'][:60], name, place))
+    for field, name in (('images', 'image'), ('code', 'code'), ('text', 'text')):
+        if not b[field] or name in draws or name in (spec.get('need') or []):
+            continue
+        does = [k for k, s in kinds.items() if name in (s.get('draws') or []) + (s.get('need') or [])]
+        if name == 'text':
+            out.append('%s: @%s does not show the plain line "%s": make it a "- " line or a "> " note' % (where, kind, b['text'][0][:60]))
+        else:
+            out.append('line %d: @%s does not show %s. These do: %s' % (
+                b[field][0]['line'], kind, 'a picture' if name == 'image' else 'a ``` block', ', '.join('@' + k for k in does)))
+    return out
 
 
 def validate(doc, catalog, default_kind=None, noun='slide'):
@@ -298,15 +355,19 @@ def validate(doc, catalog, default_kind=None, noun='slide'):
                     for cell in [it['detail']] + it['more']:
                         m = re.match(r'([A-Za-z][\w-]*)=', cell)
                         if m and (m.group(1) in attrs or difflib.get_close_matches(m.group(1), list(attrs), 1, .6)):
-                            fixed = _quoted(cell)
+                            fixed, why = _quoted(cell), 'a value with a space needs quotes'
                             if m.group(1) not in attrs:
+                                why = 'there is no "%s="' % m.group(1)
                                 fixed = difflib.get_close_matches(m.group(1), list(attrs), 1, .6)[0] + fixed[len(m.group(1)):]
-                            out.append('line %d: "%s" is read as plain text: a value with a space needs quotes. Write: %s %s' % (
-                                it['line'], cell, mark, it['raw'].replace(cell, fixed)))
+                            elif cell.count('"') % 2:
+                                why = 'the quote is never closed'
+                            out.append('line %d: "%s" is read as plain text: %s. Write: %s %s' % (
+                                it['line'], cell, why, mark, it['raw'].replace(cell, fixed)))
                     for k in it['attrs']:
                         if k not in attrs:
                             out.append('line %d: @%s items have no "%s=".%s' % (
                                 it['line'], kind, k, _near(k, attrs) or ' Known: ' + ', '.join(sorted(attrs))))
+        out += _unseen(kind, spec, kinds, common, b, where)
         for k in spec.get('need') or []:
             if k in ('image', 'code', 'text'):
                 if not b[{'image': 'images', 'code': 'code', 'text': 'text'}[k]]:
@@ -345,6 +406,8 @@ def reference(catalog, only=None):
         for k in need:
             if k in ('image', 'code', 'text'):
                 parts.append({'image': '`![alt](file)`', 'code': '``` block', 'text': 'a line of text'}[k])
+        if 'text' in (spec.get('draws') or []) and 'text' not in need:
+            parts.append('a plain line is the text under the title')
         parts += ['`%s:` %s%s' % (k, v, ' (required)' if k in need else '') for k, v in (spec.get('opts') or {}).items()]
         parts += ['`%s=` %s' % kv for kv in (spec.get('attrs') or {}).items()]
         out.append('### @%s\n%s. %s.' % (name, spec['use'], '. '.join(parts)))
