@@ -1,0 +1,17 @@
+{
+  "name": "ai-prototype-kit",
+  "owner": {
+    "name": "Brian Arfi",
+    "url": "https://brianarfi.com"
+  },
+  "metadata": {
+    "description": "Turn a short text file into a clickable app prototype (one self-contained HTML file), check it and draw a sheet of all screens."
+  },
+  "plugins": [
+    {
+      "name": "ai-prototype-kit",
+      "source": "./",
+      "description": "Turn a short text file into a clickable app prototype (one self-contained HTML file), check it and draw a sheet of all screens."
+    }
+  ]
+}

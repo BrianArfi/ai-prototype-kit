@@ -1,0 +1,18 @@
+{
+  "name": "ai-prototype-kit",
+  "version": "1.0.0",
+  "description": "Turn a short text file into a clickable app prototype (one self-contained HTML file), check it and draw a sheet of all screens.",
+  "author": {
+    "name": "Brian Arfi",
+    "url": "https://brianarfi.com"
+  },
+  "homepage": "https://brianarfi.com/skills/ai-prototype-kit",
+  "repository": "https://github.com/BrianArfi/ai-prototype-kit",
+  "license": "Apache-2.0",
+  "keywords": [
+    "prototype",
+    "mockup",
+    "html",
+    "design"
+  ]
+}
