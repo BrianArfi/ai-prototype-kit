@@ -129,7 +129,7 @@ The same one page brief, given to the same agent (Claude Sonnet 5.5 in Claude Co
 | Page to read: text the agent writes | 9,331 tokens | 2,984 tokens |
 | Cost and time of the whole run | $0.29, 116 s | $0.13, 85 s |
 
-One brief on one busy computer, so your numbers will differ.
+One brief on one busy computer, so your numbers will differ. [Repeat the runs](evals/measured.md).
 
 ## How it works
 

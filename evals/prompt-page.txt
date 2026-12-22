@@ -1,0 +1,1 @@
+Use the ai-prototype-kit skill to make one explainer page from brief.md that asks for the pilot approval. Save it as page.html in this folder. I am not available for questions, so decide yourself and finish completely, including every check the skill asks for. Do not publish. Do not write anything outside this folder. End with one line that says what you made.
