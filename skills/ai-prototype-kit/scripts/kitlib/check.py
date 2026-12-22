@@ -1,0 +1,102 @@
+# python-ok: public skill, runs on strangers' machines with no build step; plugin directories reject binaries
+"""What is wrong with a mockup: first from the text, then in a real browser."""
+import re
+
+from . import render
+
+# Words of the starter text. A line that still has one of them is not finished.
+STARTER_WORDS = ('Your app', 'First thing', 'Second thing', 'Do the main thing', 'Lorem ipsum', 'TODO')
+_NET = re.compile(r'''(?:\bsrc|\bhref)\s*=\s*["']?\s*(?:https?:|//)|url\(\s*["']?\s*(?:https?:|//)|@import\b|'''
+                  r'''\bfetch\s*\(|XMLHttpRequest|WebSocket\s*\(|EventSource\s*\(|sendBeacon|\bimport\s*\(''', re.I)
+
+
+def _gos(screen):
+    """Every (component, piece) of a screen that can carry a target."""
+    for c in screen['comps']:
+        if c.get('go'):
+            yield c, c
+        for it in c['items'] + c['rows']:
+            if it.get('go'):
+                yield c, it
+
+
+def static(doc, source):
+    """-> list of {'line', 'msg'}."""
+    out = []
+
+    def add(line, msg):
+        out.append({'line': line, 'msg': msg})
+
+    screens = {s['id']: s for s in doc['screens']}
+    order = [s['id'] for s in doc['screens']]
+    overlays = {s['id']: s for s in doc['overlays']}
+    for s in doc['screens'] + doc['overlays']:
+        for _, piece in _gos(s):
+            go = piece['go']
+            if go['kind'] == 'screen' and go['to'] not in screens:
+                near = render.esc(', '.join(order))
+                add(go['line'], 'there is no screen "%s". Screens: %s' % (go['to'], near))
+            elif go['kind'] in ('sheet', 'dialog') and go['to'] not in overlays:
+                add(go['line'], 'there is no %s "%s". Add a "# %s:%s" block' % (go['kind'], go['to'], go['kind'], go['to']))
+        for c in s['comps']:
+            if c['kind'] == 'button' and not c['go']:
+                add(c['line'], 'button "%s" does nothing. Add "-> target", or "-> off" when that is meant' % c['text'])
+            if c['kind'] == 'buttons':
+                for it in c['items']:
+                    if not it['go'] and 'off' not in it['flags']:
+                        add(it['line'], 'button "%s" does nothing. Add "-> target" or "-> off"' % it['text'])
+            if c['kind'] == 'bar' and c['attrs'].get('icon') and not c['go']:
+                add(c['line'], 'the bar icon does nothing. Add "-> target" or "-> off"')
+            if c['kind'] == 'nav':
+                for it in c['items'] + c['rows']:
+                    if not it['go'] and not it['on']:
+                        add(it['line'], 'nav "%s" does nothing. Add "-> screen"' % it['text'])
+            if c['kind'] in ('html', 'script') and _NET.search(c['code']):
+                add(c['line'], 'this block loads from the network. Put the content in the file')
+
+    # which screens can be reached from the first one
+    seen, todo = set(), [order[0]]
+    while todo:
+        cur = todo.pop()
+        if cur in seen:
+            continue
+        seen.add(cur)
+        s = screens.get(cur) or overlays.get(cur)
+        if not s:
+            continue
+        for _, piece in _gos(s):
+            go = piece['go']
+            if go['kind'] in ('screen', 'sheet', 'dialog'):
+                todo.append(go['to'])
+            elif go['kind'] == 'next':
+                base = cur
+                if base in overlays:        # next inside a sheet: the screen after the one that opens it
+                    base = next((o for o in order if any(p['go']['to'] == cur for _, p in _gos(screens[o]))), order[0])
+                i = order.index(base)
+                if i + 1 < len(order):
+                    todo.append(order[i + 1])
+    for s in doc['screens'] + doc['overlays']:
+        if s['id'] not in seen:
+            add(s['line'], '"%s" cannot be reached from the first screen. Point a "-> %s" at it' % (s['name'], s['id']))
+
+    for n, line in enumerate(source.split('\n'), 1):
+        for word in STARTER_WORDS:
+            if re.search(r'\b%s\b' % re.escape(word), line, re.I):
+                add(n, 'starter words are left: "%s". Write the real text' % word)
+                break
+    return out
+
+
+def browser(path, sheet_path=None, size=(1400, 1400)):
+    """Open the built file once: check every screen and, if asked, draw the contact sheet.
+    -> list of {'line', 'msg'}. Raises chrome.NoBrowser when there is none."""
+    import chrome
+    with chrome.Browser() as b:
+        tab = b.tab(*size)
+        tab.goto(str(path))
+        out = tab.eval('window.kit ? window.kit.check() : [{line: 0, msg: "the engine did not start"}]')
+        if sheet_path:
+            w, h = tab.eval('window.kit.sheet()')
+            tab.size(max(w, 320), max(h, 320))
+            tab.shot(str(sheet_path), clip=(0, 0, w, h))
+    return out
