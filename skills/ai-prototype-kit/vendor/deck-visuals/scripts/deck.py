@@ -583,6 +583,8 @@ def export_commands(sub):
             p.add_argument('--size', default='1920x1080')
         if name == 'pdf':
             p.add_argument('--notes', action='store_true', help='speaker notes under each slide')
+        if name == 'notes':
+            p.add_argument('--force', action='store_true', help='write over a file you changed by hand')
         p.set_defaults(run=run)
 
 

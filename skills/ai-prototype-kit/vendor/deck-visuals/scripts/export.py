@@ -7,6 +7,7 @@ import re
 import sys
 import tempfile
 import zipfile
+import zlib
 from pathlib import Path
 
 PX_W, PX_H = 1280, 720
@@ -204,12 +205,27 @@ def script(data):
     return '\n'.join(out) + '\n'
 
 
+SEAL = '\n<!-- deck.py wrote this file (%s). Once you change it, deck.py will not write over it. -->\n'
+
+
+def sealed(text):
+    return text + SEAL % ('%08x' % zlib.crc32(text.encode('utf-8')))
+
+
+def untouched(path):
+    """True when the file is still as `notes` wrote it: its last line holds the checksum of the rest."""
+    text = path.read_text(encoding='utf-8-sig').replace('\r\n', '\n')
+    return text == sealed(text.rpartition(SEAL.split('%')[0])[0])
+
+
 def notes(a, deck):
     d = Deck(deck, a.file)
     out = d.out(a.out, '-notes.md')
     if out.resolve() == Path(a.file).resolve():
         raise deck.Problem('the output would overwrite the text. Name another file with -o.')
-    data = script(d.data).encode('utf-8')
+    if out.exists() and not a.force and not untouched(out):
+        raise deck.Problem('%s has changes made by hand. Name another file with -o, or lose them with --force.' % out)
+    data = sealed(script(d.data)).encode('utf-8')
     save(deck, out, data)
     print('%s  %s, notes of %d slides' % (out, size_of(len(data)), len(d.slides)))
     return 0

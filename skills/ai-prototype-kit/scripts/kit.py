@@ -252,6 +252,16 @@ publish (Cloudflare Pages or your server)
 --version. Exit codes: 0 fine, 1 the check found problems, 2 cannot do it."""
 
 
+SHARE = ('open', 'todo', 'reply', 'done', 'reopen', 'apply')  # they hand their options to comments.py
+
+
+def near(word, names):
+    """" Did you mean build?" for "bild", else nothing."""
+    import difflib
+    found = difflib.get_close_matches(word, names, 1, 0.5)
+    return ' Did you mean %s?' % found[0] if found else ''
+
+
 def main(argv=None):
     for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, 'reconfigure'):
@@ -311,8 +321,8 @@ def main(argv=None):
     if not argv or argv[0] in ('-h', '--help'):
         print(HELP)
         return 0 if argv else 2
-    if argv[0] in ('open', 'todo', 'reply', 'done', 'reopen', 'apply'):
-        from kitlib import share                    # they hand their options to comments.py
+    if argv[0] in SHARE:
+        from kitlib import share
         try:
             return share.main(argv, sys.modules[__name__])
         except Stop as e:
@@ -320,7 +330,16 @@ def main(argv=None):
             return e.code
     from kitlib import site
     site.register(add, sys.modules[__name__])  # publish, init, add, site, deploy, serve, list, comments
-    a = p.parse_args(argv)
+    names = [*sub.choices, *SHARE]
+    if not argv[0].startswith('-') and argv[0] not in names:
+        print('no command "%s".%s Commands: %s' % (argv[0], near(argv[0], names), ' '.join(names)), file=sys.stderr)
+        return 2
+    a, rest = p.parse_known_args(argv)
+    if rest:
+        known = [o for x in (sub.choices[a.cmd] if a.cmd else p)._actions for o in x.option_strings if o != '-h']
+        print('kit.py %s does not take "%s".%s Options: %s' % (a.cmd or '', rest[0], near(rest[0], known), ' '.join(known)),
+              file=sys.stderr)
+        return 2
     if not a.cmd:
         p.print_help()
         return 2

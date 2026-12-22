@@ -159,3 +159,12 @@ def test_a_named_published_page_is_read_there(tmp_path, monkeypatch):
     assert share.remote(['apply', 'coffee.md']) == ['apply', 'coffee.md', *away, '--slug', 'coffee-order']
     assert share.remote(['todo']) == ['todo']
     assert share.remote(['todo', 'coffee-order', '--local']) == ['todo', 'coffee-order']
+
+
+def test_a_mistyped_word_gets_the_right_one(tmp_path):
+    said = run(tmp_path, 'bild', 'coffee.md', code=2)
+    assert 'Did you mean build?' in said and ' todo ' in said      # the list holds the comment commands too
+    assert 'Did you mean todo?' in run(tmp_path, 'tood', code=2)
+    said = run(tmp_path, 'build', 'coffee.md', '--no-chek', code=2)
+    assert 'Did you mean --no-check?' in said and 'usage' not in said
+    assert 'does not take "b.md"' in run(tmp_path, 'build', 'a.md', 'b.md', code=2)

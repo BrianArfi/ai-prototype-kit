@@ -1,6 +1,6 @@
 ---
 name: ai-prototype-kit
-description: Turn a short text file into a clickable prototype, a page to read or a slide deck, checked in a browser, then share it and act on comments pinned to the spot. Use when asked for a mockup, clickable prototype, user flow, explainer, proposal, report or landing page, or to let people comment on a page. Not for production app code or Figma files.
+description: Builds a clickable prototype, a one page proposal, report or explainer, or a slide deck from a short text file, checks it in a browser, then shares it and acts on comments pinned to the spot. Use when asked for a mockup, clickable prototype, user flow, one page proposal, decision note, status or report page, explainer or landing page, or to put one of these online so people can comment. Not for production app code or Figma files.
 license: Apache-2.0
 ---
 

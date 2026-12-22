@@ -129,7 +129,16 @@ def find_state_home():
     return None
 
 
+def is_here(db):
+    """True when a command typed in this folder finds the same comments without a hint."""
+    try:
+        return find_db() == db
+    except Problem:
+        return False
+
+
 def open_source(args, target=None):
+    args.where = ''  # what to repeat in the next command so it finds the same comments
     if args.base:
         if not args.slug:
             raise Problem('--base needs --slug NAME (the data-slug of the page)')
@@ -141,10 +150,18 @@ def open_source(args, target=None):
         if not db.is_file():
             raise Problem('no such file: %s' % db)
     else:
+        if target and not Path(target).exists():
+            raise Problem('no such file: %s' % target)
         db = find_db(target)
         if db is None:
             raise Problem('no comments found here. Start with: comments.py open PAGE.html\n'
                           'or use --db FILE, or --base URL --slug NAME for a published page')
+        if target and not is_here(db):
+            page = Path(target).as_posix()
+            if Path(target).is_dir():
+                args.where = ' --db "%s"' % db.as_posix()
+            else:
+                args.where = ' "%s"' % page if ' ' in page else ' ' + page
     return Local(db)
 
 
@@ -267,10 +284,10 @@ def collect(source, state, slug):
 
 
 def suffix(args):
-    """The source flags to repeat in the next command."""
+    """What to repeat in the next command so it finds the same comments."""
     if args.base:
         return ' --base %s --slug %s' % (args.base, args.slug)
-    return ' --db "%s"' % args.db if args.db else ''
+    return ' --db "%s"' % args.db if args.db else getattr(args, 'where', '')
 
 
 # ---------------------------------------------------------------- commands
@@ -326,6 +343,20 @@ def numbers_of(words):
             return numbers, words[i:]
         numbers += [int(x) for x in re.findall(r'\d+', word)]
     return numbers, []
+
+
+def page_of(words):
+    """(page, the other words): the page may stand first, or last after the quoted text."""
+    def like(word):                             # "fixed in plan.html" is a sentence, plan.html is a page
+        if re.search(r'\.(html?|md|txt)\Z', word, re.I) and Path(word).is_file():
+            return True
+        return re.search(r'\.html?\Z', word, re.I) and not re.search(r'\s', word)
+    if words and like(words[0]):
+        return words[0], words[1:]
+    rest = numbers_of(words)[1]
+    if 0 < len(rest) <= 2 and like(rest[-1]):
+        return rest[-1], words[:-1]
+    return None, words
 
 
 def answer(cmd, source, state, args):
@@ -486,7 +517,7 @@ def bring_in(args):
         db = Path(args.db).resolve()
         db.parent.mkdir(parents=True, exist_ok=True)
     else:
-        db = find_db() or new_db(Path(args.files[0]).resolve().parent)
+        db = find_db() or new_db('.')  # where todo looks, not next to the review file
     source = Local(db)
     try:
         added = there = bad = 0
@@ -543,10 +574,12 @@ def parser(cmd):
         ap.add_argument('--json', action='store_true')
     elif cmd == 'export':
         ap.add_argument('format', nargs='?', default='md', choices=('md', 'csv', 'json'))
+        ap.add_argument('target', nargs='?', help='the page or folder, when it is not here')
         ap.add_argument('--out', help='file, or - for the screen')
         ap.add_argument('--url', help='page address used in the links')
     else:
-        ap.add_argument('words', nargs='*', metavar='N', help='comment numbers from todo, then the text')
+        ap.add_argument('words', nargs='*', metavar='N',
+                        help='comment numbers from todo, then the text, then the page when it is not here')
         ap.add_argument('--reply', help='the text to answer with')
         ap.add_argument('--name', default='Assistant', help='who answers (default Assistant)')
     return ap
@@ -558,7 +591,9 @@ def main(cmd, argv):
     try:
         if cmd == 'import':
             return bring_in(args)
-        source = open_source(args, getattr(args, 'target', None))
+        if cmd in ('reply', 'done', 'reopen'):
+            args.target, args.words = page_of(args.words)
+        source = open_source(args, args.target)
         state = State(source.home)
         try:
             if cmd == 'todo':

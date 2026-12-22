@@ -2,7 +2,7 @@
  "deck-visuals": {
   "name": "deck-visuals",
   "version": "2.0.0",
-  "commit": "a8dd458ba2d9dfd79c18136398d73e1663ca7f09",
+  "commit": "b480197fe191aabe69679c1146ccef993b50456e",
   "uncommitted": false,
   "files": {
    "LICENSE": "1e30d0187a64186f356a8e0cc85ad195dddbf67c98ca3ae0263780fea2c4b280",
@@ -12,15 +12,15 @@
    "assets/icons.json": "bb2e15ee59e63578338301e34470fa774cd979518bc3ae102c2429032f0ef0fc",
    "assets/scenes.json": "228a02cd4c3666c11683bbdd055f05922e7c00f90277be606f9c8dac8f96e2ab",
    "scripts/chrome.py": "a22e5ebcd9c9814dbf3df46c2a5c53cd32e642c6bae2497a939e7318eb185b4e",
-   "scripts/deck.py": "ec7ed7180137b576229c4d423e9118ea3320b22a9abb9e6591a4cf2704852a7e",
-   "scripts/export.py": "6a3490795fbdbb5bd2554ebb66f4d5294ea832d5524cb6bbb5fe85724e8f43a7",
+   "scripts/deck.py": "efbd6f36e8b8ce6ef450d7ded1181a8fc0bd933ffefe28593fa1d906411176f9",
+   "scripts/export.py": "e585ed27834a37d9c5d61cf620fbf8dd97a5ecb7182e688a010b4d4ee4be321b",
    "scripts/outline.py": "bc38ab0b79f808298e2f3f4f014e840b13a854df341b87272381b3c453cd2b26"
   }
  },
  "artifact-comments": {
   "name": "artifact-comments",
   "version": "2.0.0",
-  "commit": "09cd6ad1661bb4949d56cac49e6a860f0a706408",
+  "commit": "b76e26d84da68938fd095166c41afa7a436002bd",
   "uncommitted": false,
   "files": {
    "LICENSE": "1e30d0187a64186f356a8e0cc85ad195dddbf67c98ca3ae0263780fea2c4b280",
@@ -32,7 +32,7 @@
    "scripts/apply.py": "fb4bee939f6a0414b47b5605d7166b849877ff46ea9d533e9608d0d9db6aa2ef",
    "scripts/comments.py": "0f5a3c3c686930543a83d2716a38d9e2babb0a406c70245fedd0da22e2557d07",
    "scripts/comments_cli.py": "5521414838a8c76a48c4275abfc92b7c0e267265b755973e4d7b1dfbecda6c57",
-   "scripts/loop.py": "f483dbfd1d9869bfd5f660aaeffea38fdc82b7ba75b8df95a2344bd988dbb964",
+   "scripts/loop.py": "f180e41089ea82e6bf62535d0ebf1db37014f95920c71a2dbc1eef7424538765",
    "scripts/owner.py": "7bdc8b2927606fb21831c550ec9a2a796d386ff5e7494963205a5dc792f0cdac",
    "scripts/page.py": "5e419ea43de09f4529594c15f8dfa3d18f504261b8fd8ce0cd3190b4070ab300",
    "scripts/pages.py": "fd463538b85bccd214d9c292880c3a142e60d0717a55245c3e8fc2db2b7086fa",
