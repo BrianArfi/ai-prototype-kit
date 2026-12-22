@@ -15,6 +15,7 @@ from pathlib import Path
 import outline
 
 from . import ASSETS
+from .words import words_for
 
 RTL = ('ar', 'he', 'fa', 'ur')
 STARTER = re.compile(r'\[\[(.+?)\]\]', re.S)
@@ -126,13 +127,23 @@ def _values(b):
             if not it['attrs'].get('to'):
                 out.append(bad(it['line'], 'a stats row needs to=: "- %s | detail | to=6"' % it['text']))
     if kind == 'plan':
-        over = cells(b['opts'].get('over', ''))
+        from . import plan
+        out += plan.problems(b)
+    if kind == 'board':
+        cols = cells(b['opts'].get('columns', ''))
         for it in b['items']:
-            if not STARTER.search(it['detail']) and over and period(it['detail'], over) is None:
-                out.append(bad(it['line'], '"%s" is not a period. Write 2, 1-3, or a name from "over:"' % it['detail']))
+            if cols and not STARTER.search(it['detail']) and it['detail'].lower() not in [c.lower() for c in cols]:
+                out.append(bad(it['line'], '"%s" is not a column. Write "- title | column | detail" with: %s' % (
+                    it['detail'], ' | '.join(cols))))
     if kind in ('table', 'compare'):
         cols = cells(b['opts'].get('columns', ''))
         need = len(cols) + (1 if kind == 'compare' else 0)
+        widths = cells(b['opts'].get('widths', ''))
+        if widths and (len(widths) != need or any(number(g) is None for g in widths)):
+            out.append(bad(b['line'], '"widths:" needs %d numbers split by |' % need))
+        for key in cells(b['opts'].get('status', '')):
+            if key.lower() not in [c.lower() for c in cols]:
+                out.append(bad(b['line'], '"status: %s" is not one of the columns' % key))
         for it in b['items']:
             got = len(row_cells(it))
             if cols and got != need:
@@ -183,6 +194,7 @@ def slug(text, used):
 class Ctx:
     def __init__(self, base):
         self.base, self.problems, self.line, self.slugs = Path(base), [], 0, set()
+        self.lang, self.w = 'en', words_for('en')[0]
 
     def problem(self, msg, line=None):
         self.problems.append(bad(line or self.line, msg))
@@ -282,6 +294,16 @@ def markdown(ctx, rows):
         elif re.match(r'#{2,}\s', s):
             marks, title = s.split(None, 1)
             level = min(len(marks) + 1, 6)
+            if len(marks) == 3 and title.startswith('> '):
+                body, fence = [], False
+                i += 1
+                while i < n and (fence or not re.match(r'\s*#{2,3}\s', rows[i][1])):
+                    fence ^= rows[i][1].strip().startswith(('```', '~~~'))
+                    body.append(rows[i])
+                    i += 1
+                out.append('<details class="p-more" id="%s" data-line="%d"><summary>%s</summary><div class="p-md">%s</div></details>' % (
+                    slug(title[2:], ctx.slugs), ln, inline(ctx, title[2:]), markdown(ctx, body)))
+                continue
             out.append('<h%d id="%s" data-line="%d">%s</h%d>' % (level, slug(title, ctx.slugs), ln, inline(ctx, title), level))
             i += 1
         elif re.match(r'-{3,}$', s):
@@ -363,6 +385,10 @@ def render(doc, text, base='.', style=None):
     direction = meta.get('dir') or ('rtl' if lang.split('-')[0] in RTL else 'ltr')
     anchors = [slug(b['opts'].get('id') or b['opts'].get('nav') or STARTER.sub(r'\1', b['head']), ctx.slugs)
                for b in doc['blocks']]
+    ctx.lang = lang.split('-')[0].lower()
+    ctx.w, wrong = words_for(lang, meta.get('words'))
+    for w in wrong:
+        ctx.problem('"words: %s" is not understood. Write name=word, names: %s' % (w[:30], ', '.join(ctx.w)), 1)
     parts, contents = [], []
     for b, anchor in zip(doc['blocks'], anchors):
         ctx.line = b['line']
@@ -378,8 +404,9 @@ def render(doc, text, base='.', style=None):
     title = STARTER.sub(r'\1', meta.get('title') or (doc['blocks'][0]['head'] if doc['blocks'] else 'Page'))
     toc = ''
     if len(contents) > 4 and str(meta.get('toc', '')).lower() != 'off':
-        toc = ('<nav class="p-toc" aria-label="Contents"><p>Contents</p><ol>%s</ol></nav>'
-               % ''.join('<li><a href="#%s">%s</a></li>' % (a, esc(t)) for a, t in contents))
+        toc = '<nav class="p-toc%s" aria-label="%s"><p>%s</p><ol>%s</ol></nav>' % (
+            ' dense' if len(contents) > 14 else '', esc(ctx.w['contents']), esc(ctx.w['contents']),
+            ''.join('<li><a href="#%s">%s</a></li>' % (a, esc(t)) for a, t in contents))
         parts.insert(1 if doc['blocks'][0]['kind'] == 'hero' else 0, toc)
     css = (ASSETS / 'page.css').read_text(encoding='utf-8') + _theme(ctx, meta, style or meta.get('style'))
     theme = meta.get('theme', 'auto')
@@ -388,11 +415,11 @@ def render(doc, text, base='.', style=None):
         '<!doctype html>\n<html lang="%s" dir="%s"%s>\n<head>\n<meta charset="utf-8">\n'
         '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
         '<meta name="generator" content="ai-prototype-kit">\n<title>%s</title>\n<style>\n%s</style>\n</head>\n<body>\n'
-        '<div class="p-top"><span>%s</span><button type="button" class="p-theme" hidden aria-label="Switch light and dark">%s</button></div>\n'
+        '<div class="p-top"><span>%s</span><button type="button" class="p-theme" hidden aria-label="%s">%s</button></div>\n'
         '<main class="p-page%s">\n%s\n%s</main>\n'
         '<script type="text/plain" id="kit-source">%s</script>\n<script>\n%s</script>\n</body>\n</html>\n') % (
         esc(lang), esc(direction), ' data-theme="%s"' % theme if theme in ('light', 'dark') else '',
-        esc(title), css, esc(meta.get('brand') or title), blocks.icon('moon'),
+        esc(title), css, esc(meta.get('brand') or title), esc(ctx.w['theme']), blocks.icon('moon'),
         ' has-toc' if toc else '', '\n'.join(parts),
         '<footer class="p-foot">%s</footer>\n' % foot if foot else '',
         base64.b64encode(text.encode('utf-8')).decode('ascii'),

@@ -1,6 +1,7 @@
 # python-ok: public skill, runs on strangers' machines with no build step; plugin directories reject binaries
 """One function per @kind of a page. Charts and drawings are HTML and SVG made here, to scale."""
 import math
+import re
 
 from .page import STARTER, cells, codebox, esc, inline, markdown, number, period, row_cells
 from .render import icon
@@ -8,9 +9,26 @@ from .render import icon
 TONE_ICON = {'note': 'info', 'risk': 'triangle-alert', 'good': 'circle-check'}
 
 
+TONES = ('good', 'warn', 'bad', 'accent', 'planned', 'mute')
+_CELL_TONE = re.compile(r'^(.*?)\s*\btone=(\w+)$')
+_UNIT = re.compile(r'^([^\sA-Za-z\[\]]*\d[\d.,]*)\s*([^\W\d_]{2,}(?:/[^\W\d_]+)?)$')
+
+
 def tone(item):
     t = item['attrs'].get('tone', '')
-    return ' t-%s' % t if t in ('good', 'warn', 'bad') else ''
+    return ' t-%s' % t if t in TONES else ''
+
+
+def pill(ctx, text, t=''):
+    return '<span class="p-pill t-%s">%s</span>' % (t if t in TONES else 'mute', inline(ctx, text))
+
+
+def figure(ctx, value):
+    """A big number; its unit, when it is a word, stands after a space and smaller."""
+    m = _UNIT.match(value.strip())
+    if not m or m.group(2).lower() in ('st', 'nd', 'rd', 'th', 'bn'):
+        return inline(ctx, value)
+    return '%s <u>%s</u>' % (inline(ctx, m.group(1)), inline(ctx, m.group(2)))
 
 
 def words(ctx, b):
@@ -19,7 +37,7 @@ def words(ctx, b):
 
 
 def source(ctx, value):
-    return '<p class="p-source">Source: %s</p>' % inline(ctx, value) if value else ''
+    return '<p class="p-source">%s: %s</p>' % (esc(ctx.w['source']), inline(ctx, value)) if value else ''
 
 
 def pictures(ctx, b):
@@ -32,9 +50,9 @@ def code(ctx, b):
 
 def section(ctx, b, anchor, body, label):
     o, kind = b['opts'], b['kind']
-    head = '%s<h2>%s<a class="p-anchor" href="#%s" aria-label="Link to this section">#</a></h2>%s' % (
+    head = '%s<h2>%s<a class="p-anchor" href="#%s" aria-label="%s">#</a></h2>%s' % (
         '<p class="p-tag">%s</p>' % inline(ctx, o['tag']) if o.get('tag') else '',
-        inline(ctx, b['head']), anchor,
+        inline(ctx, b['head']), anchor, esc(ctx.w['link']),
         '<p class="p-sub">%s</p>' % inline(ctx, b['detail']) if b['detail'] else '')
     if kind not in ('text', 'quote', 'callout', 'cta', 'image', 'html', 'code'):
         body += words(ctx, b) + pictures(ctx, b) + code(ctx, b)
@@ -75,13 +93,13 @@ def hero(ctx, b):
     out += words(ctx, b)
     act = buttons(ctx, b, ['button'])
     if o.get('ask'):
-        out += '<div class="p-ask"><div><p class="p-tag">What we ask</p><p>%s</p></div>%s</div>' % (inline(ctx, o['ask']), act)
+        out += '<div class="p-ask"><div><p class="p-tag">%s</p><p>%s</p></div>%s</div>' % (esc(ctx.w['ask']), inline(ctx, o['ask']), act)
     else:
         out += act
     if b['items']:
         out += '<ul class="p-facts">%s</ul>' % ''.join(
             '<li class="p-fact%s" data-line="%d"><b>%s</b><span>%s</span>%s</li>' % (
-                tone(i), i['line'], inline(ctx, i['text']), inline(ctx, i['detail']),
+                tone(i), i['line'], figure(ctx, i['text']), inline(ctx, i['detail']),
                 '<small>%s</small>' % inline(ctx, i['attrs']['source']) if i['attrs'].get('source') else '')
             for i in b['items'])
     return out + pictures(ctx, b) + source(ctx, o.get('source'))
@@ -103,10 +121,10 @@ def stats(ctx, b):
                 arrow = 'arrow-down' if new < old else 'arrow-up'
                 if a.get('good') in ('up', 'down'):
                     cls = ' t-good' if (a['good'] == 'down') == (new < old) else ' t-bad'
-            was = '<span class="p-was%s">%swas %s</span>' % (cls, icon(arrow), inline(ctx, a['from']))
+            was = '<span class="p-was%s">%s%s %s</span>' % (cls, icon(arrow), esc(ctx.w['was']), inline(ctx, a['from']))
         out += '<li class="p-stat%s" data-line="%d"><span>%s</span><b>%s</b>%s<small>%s</small>%s</li>' % (
-            tone(i), i['line'], inline(ctx, i['text']), inline(ctx, a.get('to', '')), was, inline(ctx, i['detail']),
-            '<small class="p-source">Source: %s</small>' % inline(ctx, a['source']) if a.get('source') else '')
+            tone(i), i['line'], inline(ctx, i['text']), figure(ctx, a.get('to', '')), was, inline(ctx, i['detail']),
+            '<small class="p-source">%s: %s</small>' % (esc(ctx.w['source']), inline(ctx, a['source'])) if a.get('source') else '')
     n = len(b['items'])
     return '<ul class="p-stats n%d">%s</ul>' % (2 if n in (2, 4) else 1 if n == 1 else 3, out)
 
@@ -132,19 +150,27 @@ def flow(ctx, b):
     return _rows(ctx, b['items'], 'p-flow %s' % ('row' if len(b['items']) <= 4 else 'col'))
 
 
-def _cell(ctx, value):
+def _cell(ctx, value, status=False):
+    m = _CELL_TONE.match(value.strip())
+    if m and m.group(2) in TONES:
+        return pill(ctx, m.group(1) or m.group(2), m.group(2))
     low = value.strip().lower()
     if low in ('yes', 'no'):
-        return '<span class="p-yn %s">%s%s</span>' % (low, icon('check' if low == 'yes' else 'x'), low.title())
-    return inline(ctx, value)
+        return '<span class="p-yn %s">%s%s</span>' % (low, icon('check' if low == 'yes' else 'x'), esc(ctx.w[low]))
+    return pill(ctx, value) if status and value.strip() else inline(ctx, value)
 
 
-def _table(ctx, head, rows, pick_col=None, pick_row='', cls=''):
+def _table(ctx, b, head, pick_col=None, pick_row='', cls=''):
+    rows = [(row_cells(i), i['line']) for i in b['items']]
+    status = [c.lower() for c in cells(b['opts'].get('status', ''))]
+    widths = [number(c) or 0 for c in cells(b['opts'].get('widths', ''))]
+
     def is_numbers(k):
         got = [r[k] for r, _ in rows if k < len(r) and r[k]]
         return bool(got) and all(len(v) < 16 and number(v) is not None for v in got)
 
-    numeric = [k > 0 and cls != 'p-compare' and is_numbers(k) for k in range(len(head))]
+    pills = [h.lower() in status for h in head]
+    numeric = [k > 0 and cls != 'p-compare' and not pills[k] and is_numbers(k) for k in range(len(head))]
 
     def attr(k):
         c = ('n ' if k < len(numeric) and numeric[k] else '') + ('pick' if k == pick_col else '')
@@ -155,16 +181,23 @@ def _table(ctx, head, rows, pick_col=None, pick_row='', cls=''):
         picked = pick_row and r[0].strip().lower() == pick_row.strip().lower()
         out = ''
         for k, v in enumerate(r):
-            out += ('<th scope="row"%s>%s</th>' if k == 0 else '<td%s>%s</td>') % (attr(k), _cell(ctx, v))
+            out += ('<th scope="row"%s>%s</th>' if k == 0 else '<td%s>%s</td>') % (
+                attr(k), _cell(ctx, v, k < len(pills) and pills[k]))
         body += '<tr data-line="%d"%s>%s</tr>' % (line, ' class="pick"' if picked else '', out)
-    return '<div class="p-scroll p-panel"><table class="%s"><thead><tr>%s</tr></thead><tbody>%s</tbody></table></div>' % (
-        cls, ''.join('<th scope="col"%s>%s</th>' % (attr(k), inline(ctx, h) if h else '<span class="p-sr">Criterion</span>')
-                     for k, h in enumerate(head)), body)
+    cols = ''
+    if widths:
+        total = sum(widths) or 1
+        cols = '<colgroup>%s</colgroup>' % ''.join('<col style="width:%.1f%%">' % (w * 100.0 / total) for w in widths)
+    return ('<div class="p-scroll p-panel"><table class="%s" style="--cols:%d">%s<thead><tr>%s</tr></thead>'
+            '<tbody>%s</tbody></table></div>') % (
+        (cls + (' wide' if len(head) > 3 else '')).strip(), len(head), cols,
+        ''.join('<th scope="col"%s>%s</th>' % (
+            attr(k), inline(ctx, h) if h else '<span class="p-sr">%s</span>' % esc(ctx.w['criterion']))
+            for k, h in enumerate(head)), body)
 
 
 def table(ctx, b):
-    return _table(ctx, cells(b['opts']['columns']), [(row_cells(i), i['line']) for i in b['items']],
-                  pick_row=b['opts'].get('pick', ''))
+    return _table(ctx, b, cells(b['opts']['columns']), pick_row=b['opts'].get('pick', ''))
 
 
 def compare(ctx, b):
@@ -173,7 +206,7 @@ def compare(ctx, b):
     col = next((k for k, h in enumerate(head) if k and h.lower() == pick), None)
     if pick and col is None:
         ctx.problem('"pick: %s" is not one of the columns: %s' % (b['opts']['pick'], ' | '.join(head[1:])))
-    return _table(ctx, head, [(row_cells(i), i['line']) for i in b['items']], pick_col=col, cls='p-compare')
+    return _table(ctx, b, head, pick_col=col, cls='p-compare')
 
 
 def before_after(ctx, b):
@@ -184,8 +217,8 @@ def before_after(ctx, b):
                 '<span>%s</span>' % inline(ctx, i['detail']) if i['detail'] else '') for i in items))
     o = b['opts']
     return '<div class="p-ba">%s<span class="p-arrow" aria-hidden="true">%s</span>%s</div>' % (
-        side('old', o.get('before', 'Before'), b['items'], 'minus'), icon('arrow-right'),
-        side('new', o.get('after', 'After'), b['plus'], 'check'))
+        side('old', o.get('before', ctx.w['before']), b['items'], 'minus'), icon('arrow-right'),
+        side('new', o.get('after', ctx.w['after']), b['plus'], 'check'))
 
 
 def _shown(value, unit):
@@ -204,9 +237,9 @@ def bars(ctx, b):
     rows = ''
     for i, v in zip(b['items'], values):
         on = not mark or i['text'].lower() == mark
-        rows += ('<li class="%s" data-line="%d"><span class="p-k">%s</span><span class="p-track" aria-hidden="true">'
-                 '<i style="width:%.2f%%"></i></span><b>%s</b></li>') % (
-            ('on' if on else 'off') + tone(i), i['line'], inline(ctx, i['text']), v * 100.0 / top,
+        rows += ('<li class="%s" data-line="%d"><span class="p-k">%s</span><span class="p-track">'
+                 '<i aria-hidden="true" style="--v:%.4f"></i><b>%s</b></span></li>') % (
+            ('on' if on else 'off') + tone(i), i['line'], inline(ctx, i['text']), v / top,
             inline(ctx, _shown(i['detail'], o.get('unit', ''))))
     return '<ul class="p-bars p-panel">%s</ul>' % rows
 
@@ -232,11 +265,14 @@ def lines(ctx, b):
     top = nice_top(max([v for _, s in series for v in s] + [0]))
     mark = o.get('mark', '').strip().lower()
     n = max(len(xs), 1)
+
+    def at(j):
+        return j * 100.0 / (n - 1) if n > 1 else 50.0
     grid = ''.join('<span style="top:%d%%"><em>%s</em></span>' % (100 - q * 25, fmt(top * q / 4.0)) for q in range(5))
     svg, dots, ends = '', '', []
     for k, (i, s) in enumerate(series):
         cls = 's%d%s' % (k + 1, ' off' if mark and i['text'].lower() != mark else '')
-        pts = [((j + 0.5) * 100.0 / n, 100 - v * 100.0 / top) for j, v in enumerate(s)]
+        pts = [(at(j), 100 - v * 100.0 / top) for j, v in enumerate(s)]
         svg += '<polyline class="%s" points="%s"/>' % (cls, ' '.join('%.2f,%.2f' % p for p in pts))
         dots += ''.join('<i class="%s" style="left:%.2f%%;top:%.2f%%"></i>' % (cls, p, q) for p, q in pts)
         if pts:
@@ -244,16 +280,21 @@ def lines(ctx, b):
     ends.sort(key=lambda e: e[0])
     for k in range(1, len(ends)):                       # labels keep apart
         ends[k][0] = max(ends[k][0], ends[k - 1][0] + 16)
+    floor = 100
+    for e in reversed(ends):                            # and stay inside the plot
+        e[0] = min(e[0], floor)
+        floor = e[0] - 16
     tags = ''.join('<span class="%s" style="top:%.2f%%" data-line="%d"><b>%s</b>%s</span>' % (
         cls, y, i['line'], esc(_shown(fmt(v), unit)), inline(ctx, i['text'])) for y, cls, i, v in ends)
-    alt = '<table class="p-sr"><caption>%s</caption><tr><th>Series</th>%s</tr>%s</table>' % (
-        esc(b['head']), ''.join('<th>%s</th>' % esc(v) for v in xs), ''.join(
+    alt = '<table class="p-sr"><caption>%s</caption><tr><th>%s</th>%s</tr>%s</table>' % (
+        esc(b['head']), esc(ctx.w['series']), ''.join('<th>%s</th>' % esc(v) for v in xs), ''.join(
             '<tr><th>%s</th>%s</tr>' % (esc(i['text']), ''.join('<td>%s</td>' % esc(_shown(fmt(v), unit)) for v in s))
             for i, s in series))
     return ('<figure class="p-lines p-panel" dir="ltr"><div class="p-plot" aria-hidden="true"><div class="p-grid">%s</div>'
             '<div class="p-draw"><svg viewBox="0 0 100 100" preserveAspectRatio="none">%s</svg>%s</div>'
-            '<div class="p-ends">%s</div></div><div class="p-x" aria-hidden="true">%s</div>%s</figure>') % (
-        grid, svg, dots, tags, ''.join('<span>%s</span>' % inline(ctx, v) for v in xs), alt)
+            '<div class="p-ends">%s</div></div><div class="p-x" aria-hidden="true"><div>%s</div></div>%s</figure>') % (
+        grid, svg, dots, tags, ''.join('<span style="left:%.2f%%;width:%.2f%%">%s</span>' % (at(j), 100.0 / n, inline(ctx, v))
+                                       for j, v in enumerate(xs)), alt)
 
 
 def share(ctx, b):
@@ -271,28 +312,34 @@ def share(ctx, b):
 
 
 def timeline(ctx, b):
-    return '<ol class="p-time">%s</ol>' % ''.join(
-        '<li class="%s" data-line="%d"><time>%s</time><div><b>%s</b>%s</div></li>' % (
+    rows = ''
+    for i in b['items']:
+        status = i['attrs'].get('status')
+        rows += '<li class="%s" data-line="%d"><time>%s</time><b>%s%s</b><span>%s</span></li>' % (
             tone(i).strip(), i['line'], inline(ctx, i['text']), inline(ctx, i['detail']),
-            '<span>%s</span>' % inline(ctx, i['more'][0]) if i['more'] else '') for i in b['items'])
+            ' ' + pill(ctx, status, i['attrs'].get('tone', '')) if status else '',
+            inline(ctx, ' | '.join(i['more'])))
+    return '<ol class="p-time">%s</ol>' % rows
 
 
 def plan(ctx, b):
-    over = cells(b['opts'].get('over', ''))
-    n = len(over) or 1
-    now = period(b['opts'].get('now', ''), over) if b['opts'].get('now') else None
-    head = ''.join('<span%s>%s</span>' % (' class="now"' if now and now[0] == k else '', inline(ctx, v))
-                   for k, v in enumerate(over))
-    rows = ''
-    for i in b['items']:
-        span = period(i['detail'], over) or (0, 0)
-        when = ' to '.join(over[k] for k in sorted(set(span))) if over else ''
-        rows += ('<li data-line="%d"><div class="p-k"><b>%s</b>%s</div><div class="p-lane"><i class="%s" '
-                 'style="margin-inline-start:%.3f%%;width:%.3f%%"></i><span class="p-sr">%s</span></div></li>') % (
-            i['line'], inline(ctx, i['text']), '<span>%s</span>' % inline(ctx, i['more'][0]) if i['more'] else '',
-            tone(i).strip(), span[0] * 100.0 / n, (span[1] - span[0] + 1) * 100.0 / n, esc(when))
-    return ('<figure class="p-plan p-panel" style="--n:%d"><div class="p-over" aria-hidden="true"><span></span>'
-            '<div>%s</div></div><ul>%s</ul></figure>') % (n, head, rows)
+    from . import plan as bars_of_time
+    return bars_of_time.render(ctx, b)
+
+
+def board(ctx, b):
+    out = ''
+    for name in cells(b['opts']['columns']):
+        mine = [i for i in b['items'] if i['detail'].strip().lower() == name.lower()]
+        rows = ''
+        for i in mine:
+            foot = ''.join('<span>%s</span>' % inline(ctx, i['attrs'][k]) for k in ('owner', 'date') if i['attrs'].get(k))
+            rows += '<li class="%s" data-line="%d"><b>%s</b>%s%s</li>' % (
+                tone(i).strip(), i['line'], inline(ctx, i['text']),
+                '<p>%s</p>' % inline(ctx, ' | '.join(i['more'])) if i['more'] else '',
+                '<small>%s</small>' % foot if foot else '')
+        out += '<div class="p-col"><h3>%s <em>%d</em></h3><ul>%s</ul></div>' % (inline(ctx, name), len(mine), rows)
+    return '<div class="p-board">%s</div>' % out
 
 
 def quote(ctx, b):
@@ -313,11 +360,11 @@ def callout(ctx, b):
 def decision(ctx, b):
     o = b['opts']
     rows = ''.join('<div class="%s"><dt>%s</dt><dd>%s</dd></div>' % (key, label, inline(ctx, o[key]))
-                   for key, label in (('why', 'Why'), ('owner', 'Owner'), ('date', 'Decide by')) if o.get(key))
+                   for key, label in ((k, esc(ctx.w[k])) for k in ('why', 'owner', 'date')) if o.get(key))
     ask = ('<p class="p-question">%s<span>%s</span></p>' % (icon('message-circle'), inline(ctx, o['question']))
            if o.get('question') else '')
-    return '<div class="p-decision"><p class="p-tag">Recommendation</p><p class="p-rec">%s</p><dl>%s</dl>%s</div>' % (
-        inline(ctx, o['recommend']), rows, ask)
+    return '<div class="p-decision"><p class="p-tag">%s</p><p class="p-rec">%s</p><dl>%s</dl>%s</div>' % (
+        esc(ctx.w['rec']), inline(ctx, o['recommend']), rows, ask)
 
 
 def faq(ctx, b):
@@ -336,7 +383,7 @@ def checklist(ctx, b):
         done = i['attrs'].get('done') == 'yes'
         out += '<li class="%s%s" data-line="%d"><i aria-hidden="true">%s</i><div><b>%s</b>%s</div><span class="p-sr">%s</span></li>' % (
             'done' if done else '', tone(i), i['line'], icon('check') if done else '', inline(ctx, i['text']),
-            '<span>%s</span>' % inline(ctx, i['detail']) if i['detail'] else '', 'done' if done else 'open')
+            '<span>%s</span>' % inline(ctx, i['detail']) if i['detail'] else '', esc(ctx.w['done' if done else 'open']))
     return '<ul class="p-check">%s</ul>' % out
 
 
@@ -361,9 +408,15 @@ def cards(ctx, b):
         title = inline(ctx, i['text'])
         if a.get('href'):
             title = '<a href="%s">%s</a>' % (esc(ctx.link(a['href'])), title)
+        top = ''
+        if a.get('image'):
+            top = ctx.image(a['image'], i['text'], i['line'])
+        elif a.get('icon'):
+            top = icon(a['icon'])
+        status = a.get('status') or a.get('badge')
         out += '<li class="p-card%s%s" data-line="%d">%s%s<h3>%s</h3><p>%s</p></li>' % (
-            tone(i), ' linked' if a.get('href') else '', i['line'], icon(a['icon']) if a.get('icon') else '',
-            '<em>%s</em>' % inline(ctx, a['badge']) if a.get('badge') else '', title,
+            tone(i), ' linked' if a.get('href') else '', i['line'], top,
+            pill(ctx, status, a.get('tone') or 'accent') if status else '', title,
             inline(ctx, ' | '.join(c for c in [i['detail']] + i['more'] if c)))
     return '<ul class="p-cards c%d">%s</ul>' % (2 if len(b['items']) in (2, 4) else 3, out)
 
@@ -396,6 +449,6 @@ def html(ctx, b):
 
 KINDS = {'hero': hero, 'text': text, 'stats': stats, 'steps': steps, 'flow': flow, 'compare': compare,
          'before-after': before_after, 'table': table, 'bars': bars, 'lines': lines, 'share': share,
-         'timeline': timeline, 'plan': plan, 'quote': quote, 'callout': callout, 'decision': decision, 'faq': faq,
+         'timeline': timeline, 'plan': plan, 'board': board, 'quote': quote, 'callout': callout, 'decision': decision, 'faq': faq,
          'checklist': checklist, 'people': people, 'image': image, 'cards': cards, 'code': code_block,
          'sources': sources, 'cta': cta, 'html': html}
