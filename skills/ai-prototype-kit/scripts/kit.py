@@ -193,6 +193,9 @@ def cmd_parts(a):
 
 def cmd_styles(a):
     from kitlib import screens
+    if a.open or a.out:
+        from kitlib import sheet
+        return sheet.run(a.out, a.open)
     if a.json:
         print(json.dumps(screens.STYLES, separators=(',', ':')))
         return 0
@@ -203,6 +206,33 @@ def cmd_styles(a):
     print('A deck has %d looks of its own, set with `style:` in its header: %s' % (len(looks), ', '.join(looks)))
     print('Use one: %s build FILE.md --style NAME' % ME)
     return 0
+
+
+HELP = """usage: kit.py COMMAND [FILE] [options]      kit.py COMMAND --help for its options
+
+make
+  new mockup|page|deck FILE   a starter text file
+  build FILE                  text file to HTML, checked, with a picture of the screens
+  unpack FILE.html            get the text back out of a built file
+  export FILE --pptx|--pdf|--png   a deck in another format
+
+look
+  styles [--open]             the looks a prototype can have
+  parts mockup|page|deck      what can go in the text file
+  check FILE                  check a text file or a built HTML file
+
+share (this computer)
+  open FILE [--share|--lan]   serve it with pinned comments
+  todo / reply N / done N     read and answer the comments (reopen N)
+  apply FILE                  make the suggested changes in the text file
+
+publish (Cloudflare Pages or your server)
+  publish FILE                build, add and deploy in one step (asks with --yes)
+  init / add / list           the pages of your site, in kit.json
+  site / deploy / serve       assemble it, put it online, or run it yourself
+  comments                    read the comments on the published site
+
+--version. Exit codes: 0 fine, 1 the check found problems, 2 cannot do it."""
 
 
 def main(argv=None):
@@ -244,6 +274,8 @@ def main(argv=None):
     s.add_argument('--force', action='store_true')
     s = add('styles', cmd_styles, 'the looks a prototype can have')
     s.add_argument('--json', action='store_true')
+    s.add_argument('--open', action='store_true', help='one page with all the looks, in your browser')
+    s.add_argument('-o', '--out', help='write that page here instead')
     s = add('parts', cmd_parts, 'short reference of the components')
     s.add_argument('type', choices=('mockup', 'page', 'deck'))
     s.add_argument('name', nargs='?')
@@ -259,7 +291,10 @@ def main(argv=None):
     s.add_argument('--sheet', action='store_true', help='png: one picture of all slides')
     s.add_argument('--size', help='png: like 1920x1080')
     argv = sys.argv[1:] if argv is None else list(argv)
-    if argv and argv[0] in ('open', 'todo', 'reply', 'done', 'reopen', 'apply'):
+    if not argv or argv[0] in ('-h', '--help'):
+        print(HELP)
+        return 0 if argv else 2
+    if argv[0] in ('open', 'todo', 'reply', 'done', 'reopen', 'apply'):
         from kitlib import share                    # they hand their options to comments.py
         try:
             return share.main(argv, sys.modules[__name__])
