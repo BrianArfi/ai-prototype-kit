@@ -3,7 +3,10 @@
   --accent:#ff7a59;--accent-ink:#a63a1c;--on-accent:#1e2a3a;--primary:#2c58b8;--on-primary:#fff;--good:#14623f;--warn:#7d4a00;
   --radius:4px;--stroke:2px solid var(--ink);--label:var(--mono);--head-weight:800;--ease:cubic-bezier(.16,1,.3,1);--stage:#c9d5e4;
   --c1:#ff7a59;--c2:#4c7be0;--c3:#3fb68b}
-.screen{background-image:repeating-linear-gradient(30deg,rgba(76,123,224,.16) 0 1px,transparent 1px 28px),repeating-linear-gradient(-30deg,rgba(76,123,224,.16) 0 1px,transparent 1px 28px)}
+.screen{background-image:repeating-linear-gradient(30deg,rgba(76,123,224,.3) 0 1px,transparent 1px 32px),repeating-linear-gradient(-30deg,rgba(76,123,224,.3) 0 1px,transparent 1px 32px)}
+.bar h1,.c-heading h2{text-shadow:1px 1px 0 #ff7a59,2px 2px 0 #ff7a59,3px 3px 0 #ff7a59,4px 4px 0 #e0664a,5px 5px 0 #c2543a}
+/* three cubes waiting under the content */
+.body{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='92' height='84' fill='none'%3E%3Cg transform='translate(24 2)' stroke='%231e2a3a' stroke-width='1.5' stroke-linejoin='round'%3E%3Cpath d='M22 0l22 11-22 11L0 11z' fill='%23ffb29e'/%3E%3Cpath d='M0 11l22 11v24L0 35z' fill='%23ff7a59'/%3E%3Cpath d='M22 22l22-11v24L22 46z' fill='%23c2543a'/%3E%3C/g%3E%3Cg transform='translate(2 35)' stroke='%231e2a3a' stroke-width='1.5' stroke-linejoin='round'%3E%3Cpath d='M22 0l22 11-22 11L0 11z' fill='%23a9c1f2'/%3E%3Cpath d='M0 11l22 11v24L0 35z' fill='%234c7be0'/%3E%3Cpath d='M22 22l22-11v24L22 46z' fill='%233457a6'/%3E%3C/g%3E%3Cg transform='translate(46 35)' stroke='%231e2a3a' stroke-width='1.5' stroke-linejoin='round'%3E%3Cpath d='M22 0l22 11-22 11L0 11z' fill='%23a5e3c8'/%3E%3Cpath d='M0 11l22 11v24L0 35z' fill='%233fb68b'/%3E%3Cpath d='M22 22l22-11v24L22 46z' fill='%232a7d5f'/%3E%3C/g%3E%3C/svg%3E") no-repeat right 24px bottom 0 / 92px 84px}
 /* extruded side faces */
 .c-card,.gtile,.stats,.c-banner,.c-receipt{box-shadow:1px 1px 0 #3f66bd,2px 2px 0 #3f66bd,3px 3px 0 #3f66bd,4px 4px 0 #3f66bd,5px 5px 0 #3f66bd,6px 6px 0 #3f66bd,7px 7px 0 #3f66bd,8px 8px 0 #3f66bd}
 .c-card:nth-of-type(even),.gtile:nth-of-type(even){box-shadow:1px 1px 0 #c2543a,2px 2px 0 #c2543a,3px 3px 0 #c2543a,4px 4px 0 #c2543a,5px 5px 0 #c2543a,6px 6px 0 #c2543a,7px 7px 0 #c2543a,8px 8px 0 #c2543a}
